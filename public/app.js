@@ -120,7 +120,7 @@ async function loadAnnouncements() {
 
 function normalizeGithubRelease(release) {
   const apkAssets = (Array.isArray(release.assets) ? release.assets : [])
-    .filter((asset) => /\\.apk$/i.test(asset.name || "") && safeUrl(asset.browser_download_url));
+    .filter((asset) => String(asset.name || "").toLowerCase().endsWith(".apk") && safeUrl(asset.browser_download_url));
   if (!apkAssets.length) return null;
   const preferred = apkAssets.find((asset) => /arm64-v8a/i.test(asset.name))
     || apkAssets.find((asset) => /universal/i.test(asset.name))
