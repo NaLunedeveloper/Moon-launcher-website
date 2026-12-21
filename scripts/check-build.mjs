@@ -5,7 +5,7 @@ const root = new URL("../", import.meta.url).pathname;
 const required = [
   "public/index.html", "public/styles.css", "public/app.js",
   "public/assets/moon-logo.webp", "public/assets/moon-space-background.webp",
-  "public/admin/index.html", "public/admin/admin.js", "public/account/index.html", "public/account/account.js",
+  "public/admin/index.html", "public/admin/admin.js", "public/account/index.html", "public/account/account.js", "functions/api/profile/[[path]].js",
   "functions/_middleware.js", "functions/_utils.js", "functions/_auth.js",
   "functions/api/health.js", "functions/api/news.js", "functions/api/catalog.js", "functions/api/auth/register.js", "functions/api/auth/login.js", "functions/api/auth/logout.js", "functions/api/auth/me.js", "functions/api/auth/link-minecraft.js", "functions/api/announcements.js",
   "functions/api/releases.js", "functions/api/versions.js",
