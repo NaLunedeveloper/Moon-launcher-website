@@ -34,10 +34,11 @@ export async function onRequestPost({ request, env }) {
     }
 
     const actor = access.user;
+    const currentAccountRole = actor.account_role || actor.role;
     const isCreatorMinecraftProfile = minecraftUsername.toLowerCase() === "nalune";
-    let resultingRole = actor.role;
+    let resultingRole = currentAccountRole;
 
-    if (actor.role === "owner" && !isCreatorMinecraftProfile) {
+    if (currentAccountRole === "owner" && !isCreatorMinecraftProfile) {
       return json({ error: "creator_profile_mismatch", message: "Аккаунт создателя можно связать только с подтверждённым Minecraft-профилем NaLune." }, 403);
     }
 
@@ -57,13 +58,26 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare(
       "UPDATE accounts SET minecraft_username = ?, minecraft_uuid = ?, offline_minecraft_username = NULL, role = ? WHERE id = ?"
     ).bind(minecraftUsername, minecraftUuid, resultingRole, actor.id).run();
+    if (resultingRole === "owner") {
+      await env.DB.prepare("DELETE FROM moon_account_staff_roles WHERE account_id = ?").bind(actor.id).run().catch(() => {});
+    }
     await env.DB.prepare(
       "INSERT INTO audit_log (actor_id, action, details, created_at) VALUES (?, ?, ?, ?)"
     ).bind(actor.id, resultingRole === "owner" && actor.role !== "owner" ? "owner_verified_claim" : "minecraft_profile_linked", JSON.stringify({ minecraft_username: minecraftUsername, minecraft_uuid: minecraftUuid, role: resultingRole }), new Date().toISOString()).run();
 
-    const updated = await env.DB.prepare(
-      "SELECT id, username, role, minecraft_username, minecraft_uuid, offline_minecraft_username, created_at, last_login_at FROM accounts WHERE id = ?"
-    ).bind(actor.id).first();
+    let updated;
+    try {
+      updated = await env.DB.prepare(
+        "SELECT a.id, a.username, a.role AS account_role, " +
+        "CASE WHEN a.role IN ('owner', 'admin') THEN a.role ELSE COALESCE(sr.role, 'user') END AS role, " +
+        "sr.role AS staff_role, a.minecraft_username, a.minecraft_uuid, a.offline_minecraft_username, a.created_at, a.last_login_at " +
+        "FROM accounts a LEFT JOIN moon_account_staff_roles sr ON sr.account_id = a.id WHERE a.id = ?"
+      ).bind(actor.id).first();
+    } catch {
+      updated = await env.DB.prepare(
+        "SELECT id, username, role, role AS account_role, minecraft_username, minecraft_uuid, offline_minecraft_username, created_at, last_login_at FROM accounts WHERE id = ?"
+      ).bind(actor.id).first();
+    }
     return json({ ok: true, user: safeAccount(updated), message: resultingRole === "owner" && actor.role !== "owner" ? "Minecraft-профиль NaLune подтверждён. Роль создателя активирована." : `Minecraft-профиль ${minecraftUsername} подтверждён и связан с Moon Account.` });
   } catch (error) {
     if (error.message?.includes("UNIQUE constraint failed")) {
