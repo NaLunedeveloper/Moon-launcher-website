@@ -45,8 +45,13 @@
       <div id="accountProfile" class="hidden">
         <div class="admin-panel" style="margin:18px 0 0;background:#0a0e20">
           <div class="eyebrow">ACCOUNT PROFILE</div>
-          <h2 id="profileName">—</h2>
+          <div class="moon-profile-heading"><h2 id="profileName">—</h2><span id="profileBadgeSlot"></span></div>
           <p id="profileRole">—</p>
+          <section id="roleDetails" class="moon-role-details hidden" aria-live="polite">
+            <strong id="roleDetailsTitle">Статус Moon Account</strong>
+            <p id="roleDetailsDescription"></p>
+            <small id="roleDetailsPermissions"></small>
+          </section>
           <p id="profileMinecraft">Minecraft: не привязан</p>
           <p id="profileSince"></p>
         </div>
@@ -59,6 +64,16 @@
     </section>
     <p class="admin-message">Не используй пароль от Microsoft, Mojang или электронной почты. Moon Account — отдельная учётная запись проекта.</p>
   </main>
+  <style>
+    .moon-profile-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .moon-profile-heading h2{margin:0}
+    .moon-role-badge{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(181,156,255,.55);border-radius:999px;padding:6px 11px;background:linear-gradient(135deg,rgba(107,80,185,.3),rgba(40,36,82,.6));color:#e8ddff;font-weight:800;font-size:11px;letter-spacing:.08em;cursor:pointer}
+    .moon-role-badge .check{font-size:14px;color:#a6f1d0}
+    .moon-role-user{background:rgba(125,130,155,.12);border-color:rgba(160,166,190,.25);color:#c6c9d8;cursor:default}
+    .moon-role-details{margin-top:12px;padding:14px 16px;border:1px solid rgba(169,145,255,.35);border-radius:14px;background:rgba(96,72,160,.12)}
+    .moon-role-details p{margin:8px 0;color:#d4cde8}
+    .moon-role-details small{color:#aaa3c1}
+  </style>
   <script src="/account/account.js" defer></script>
 </body>
 </html>
