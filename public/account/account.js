@@ -32,11 +32,49 @@ async function request(path, body) {
   return data;
 }
 
+function renderRoleBadge(user) {
+  const slot = $("#profileBadgeSlot");
+  const role = user.role || "user";
+  const official = Boolean(user.verification_badge || user.verified) && role !== "user";
+  slot.replaceChildren();
+  $("#roleDetails").classList.add("hidden");
+  if (!official) return;
+  const badge = document.createElement("button");
+  badge.type = "button";
+  badge.className = "moon-role-badge";
+  badge.innerHTML = '<span class="check" aria-hidden="true">✓</span>';
+  const badgeLabel = String(user.role_badge_label || role.toUpperCase()).replace(/[^A-Z0-9_-]/gi, "").slice(0, 12);
+  badge.append(document.createTextNode(" " + badgeLabel));
+  badge.setAttribute("aria-label", "Официальная роль Moon Account: " + (user.role_label || role));
+  badge.addEventListener("click", () => {
+    const details = $("#roleDetails");
+    const opening = details.classList.contains("hidden");
+    details.classList.toggle("hidden", !opening);
+    if (opening) details.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  slot.append(badge);
+  $("#roleDetailsTitle").textContent = "✓ " + (user.role_label || "Официальный статус");
+  $("#roleDetailsDescription").textContent = user.role_description || "Официальная роль подтверждена сервером Moon Account.";
+  const permissions = user.permissions || {};
+  const granted = [];
+  if (permissions.admin_console) granted.push("доступ к консоли");
+  if (permissions.moderate_catalog) granted.push("модерация каталога");
+  if (permissions.manage_site) granted.push("управление сайтом");
+  if (permissions.manage_roles) granted.push("управление ролями");
+  if (permissions.developer_tools) granted.push("инструменты разработки");
+  $("#roleDetailsPermissions").textContent = granted.length
+    ? "Права: " + granted.join(" · ")
+    : "Публичный официальный статус без административных прав.";
+}
+
 function renderProfile(user) {
   $("#accountForms").classList.add("hidden");
   $("#accountProfile").classList.remove("hidden");
   $("#profileName").textContent = user.username;
-  $("#profileRole").textContent = user.creator_badge ? "Создатель · подтверждённый Minecraft NaLune" : (user.role_label || "Пользователь");
+  renderRoleBadge(user);
+  $("#profileRole").textContent = user.creator_badge
+    ? "Владелец · подтверждённый Minecraft NaLune"
+    : (user.role_label || "Пользователь");
   const minecraftLines = [];
   if (user.minecraft_username) {
     minecraftLines.push(user.minecraft_verified
