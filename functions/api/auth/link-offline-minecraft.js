@@ -2,7 +2,7 @@ import { json, readJson, requireRole } from "../../_utils.js";
 import { safeAccount } from "../../_auth.js";
 
 export async function onRequestPost({ request, env }) {
-  const access = await requireRole(request, env, ["owner", "admin", "user"]);
+  const access = await requireRole(request, env, ["owner", "admin", "moderator", "developer", "user"]);
   if (access.error) return access.error;
 
   try {
@@ -31,9 +31,20 @@ export async function onRequestPost({ request, env }) {
       now
     ).run();
 
-    const updated = await env.DB.prepare(
-      "SELECT id, username, role, minecraft_username, minecraft_uuid, offline_minecraft_username, created_at, last_login_at FROM accounts WHERE id = ?"
-    ).bind(access.user.id).first();
+    let updated;
+    try {
+      updated = await env.DB.prepare(
+        "SELECT a.id, a.username, a.role AS account_role, " +
+        "CASE WHEN a.role IN ('owner', 'admin') THEN a.role ELSE COALESCE(sr.role, 'user') END AS role, " +
+        "sr.role AS staff_role, a.minecraft_username, a.minecraft_uuid, a.offline_minecraft_username, a.created_at, a.last_login_at " +
+        "FROM accounts a LEFT JOIN moon_account_staff_roles sr ON sr.account_id = a.id WHERE a.id = ?"
+      ).bind(access.user.id).first();
+    } catch {
+      updated = await env.DB.prepare(
+        "SELECT id, username, role, role AS account_role, minecraft_username, minecraft_uuid, offline_minecraft_username, created_at, last_login_at " +
+        "FROM accounts WHERE id = ?"
+      ).bind(access.user.id).first();
+    }
 
     return json({
       ok: true,
