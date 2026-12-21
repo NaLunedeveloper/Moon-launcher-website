@@ -9,7 +9,8 @@ const HELP = [
   "/users — последние 30 аккаунтов",
   "/user <имя> — сведения об аккаунте",
   "/sessions <имя> — число активных сессий аккаунта",
-  "/role <имя> <user|admin> — изменить роль (только создатель)",
+  "/role <имя> <user|moderator|developer|admin> — назначить роль (только владелец)",
+  "/catalog-queue — показать ожидающие проверки Moon Catalog",
   "/ban <имя> [причина] — заблокировать аккаунт",
   "/unban <имя> — снять блокировку",
   "/reset-login <имя> — сбросить блокировку входа",
@@ -17,6 +18,14 @@ const HELP = [
   "/announce <текст> — опубликовать объявление на сайте",
   "/clear-announcement — убрать объявление с сайта",
   "/audit — последние события безопасности"
+].join("\n");
+
+const MODERATOR_HELP = [
+  "/help — список доступных команд",
+  "/whoami — текущий Moon Account и роль",
+  "/status — состояние API и каталога",
+  "/version — версия Moon Account API",
+  "/catalog-queue — число ожидающих публикаций"
 ].join("\n");
 
 async function audit(env, actorId, action, details) {
@@ -29,7 +38,7 @@ function output(lines, data = undefined) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const access = await requireRole(request, env, ["owner", "admin"]);
+  const access = await requireRole(request, env, ["owner", "admin", "moderator"]);
   if (access.error) return access.error;
   try {
     const body = await readJson(request, 3000);
@@ -43,10 +52,14 @@ export async function onRequestPost({ request, env }) {
     const actor = access.user;
     const now = new Date().toISOString();
 
+    if (actor.role === "moderator" && !["help", "?", "whoami", "version", "status", "catalog-queue"].includes(command)) {
+      return json({ error: "moderator_scope", message: "Модератору доступны только команды проверки статуса и очередь Moon Catalog." }, 403);
+    }
+
     switch (command) {
       case "help":
       case "?":
-        return output(HELP);
+        return output(actor.role === "moderator" ? MODERATOR_HELP : HELP);
 
       case "whoami":
         return output([
@@ -60,10 +73,27 @@ export async function onRequestPost({ request, env }) {
       case "version":
         return output([VERSION, "Канал: production", "Команды выполняются сервером с проверкой прав."]);
 
+      case "catalog-queue": {
+        const [count, rows] = await Promise.all([
+          env.DB.prepare("SELECT COUNT(*) AS count FROM moon_catalog_v2_items WHERE status = 'pending'").first(),
+          env.DB.prepare(
+            "SELECT title, item_type, created_at FROM moon_catalog_v2_items WHERE status = 'pending' ORDER BY created_at ASC LIMIT 10"
+          ).all()
+        ]);
+        const pending = rows.results || [];
+        return output([
+          "Ожидают проверки: " + (count?.count ?? 0),
+          ...pending.map((item) => item.title + " · " + item.item_type + " · " + item.created_at)
+        ]);
+      }
+
       case "status": {
         const [accountCount, adminCount, sessionCount, announcementCount] = await Promise.all([
           env.DB.prepare("SELECT COUNT(*) AS count FROM accounts").first(),
-          env.DB.prepare("SELECT COUNT(*) AS count FROM accounts WHERE role IN ('owner', 'admin') AND is_banned = 0").first(),
+          env.DB.prepare(
+            "SELECT COUNT(*) AS count FROM accounts a LEFT JOIN moon_account_staff_roles sr ON sr.account_id = a.id " +
+            "WHERE (a.role IN ('owner', 'admin') OR (a.role = 'user' AND sr.role = 'moderator')) AND a.is_banned = 0"
+          ).first(),
           env.DB.prepare("SELECT COUNT(*) AS count FROM sessions WHERE expires_at > ?").bind(now).first(),
           env.DB.prepare("SELECT COUNT(*) AS count FROM announcements WHERE is_active = 1").first()
         ]);
@@ -79,7 +109,9 @@ export async function onRequestPost({ request, env }) {
 
       case "users": {
         const result = await env.DB.prepare(
-          "SELECT username, role, is_banned, created_at, last_login_at FROM accounts ORDER BY created_at DESC LIMIT 30"
+          "SELECT a.username, CASE WHEN a.role IN ('owner', 'admin') THEN a.role ELSE COALESCE(sr.role, 'user') END AS role, " +
+          "a.is_banned, a.created_at, a.last_login_at FROM accounts a " +
+          "LEFT JOIN moon_account_staff_roles sr ON sr.account_id = a.id ORDER BY a.created_at DESC LIMIT 30"
         ).all();
         const users = result.results || [];
         return output(users.length ? users.map((user) =>
@@ -91,7 +123,10 @@ export async function onRequestPost({ request, env }) {
         const username = args[0];
         if (!username) return json({ error: "usage", message: "Использование: /user <имя>" }, 400);
         const user = await env.DB.prepare(
-          "SELECT id, username, role, minecraft_username, minecraft_uuid, is_banned, ban_reason, created_at, last_login_at FROM accounts WHERE username = ? COLLATE NOCASE LIMIT 1"
+          "SELECT a.id, a.username, CASE WHEN a.role IN ('owner', 'admin') THEN a.role ELSE COALESCE(sr.role, 'user') END AS role, " +
+          "a.minecraft_username, a.minecraft_uuid, a.is_banned, a.ban_reason, a.created_at, a.last_login_at " +
+          "FROM accounts a LEFT JOIN moon_account_staff_roles sr ON sr.account_id = a.id " +
+          "WHERE a.username = ? COLLATE NOCASE LIMIT 1"
         ).bind(username).first();
         if (!user) return output([`Аккаунт ${username} не найден.`]);
         return output([
@@ -118,15 +153,37 @@ export async function onRequestPost({ request, env }) {
       case "role": {
         if (actor.role !== "owner") return json({ error: "owner_only", message: "Менять роли может только создатель проекта." }, 403);
         const [username, role] = args;
-        if (!username || !["user", "admin"].includes(role)) {
-          return json({ error: "usage", message: "Использование: /role <имя> <user|admin>. Роль создателя через консоль не назначается." }, 400);
+        const allowedRoles = ["user", "moderator", "developer", "admin"];
+        if (!username || !allowedRoles.includes(role)) {
+          return json({ error: "usage", message: "Использование: /role <имя> <user|moderator|developer|admin>. Назначить owner через команду нельзя." }, 400);
         }
-        const target = await env.DB.prepare("SELECT id, username, role FROM accounts WHERE username = ? COLLATE NOCASE LIMIT 1").bind(username).first();
+        let target;
+        try {
+          target = await env.DB.prepare(
+            "SELECT a.id, a.username, a.role AS account_role, sr.role AS staff_role " +
+            "FROM accounts a LEFT JOIN moon_account_staff_roles sr ON sr.account_id = a.id " +
+            "WHERE a.username = ? COLLATE NOCASE LIMIT 1"
+          ).bind(username).first();
+        } catch {
+          return json({ error: "roles_migration_required", message: "Сначала необходимо применить миграцию Moon Account 0008." }, 503);
+        }
         if (!target) return output([`Аккаунт ${username} не найден.`]);
-        if (target.role === "owner") return json({ error: "protected_owner", message: "Роль создателя нельзя изменить этой командой." }, 403);
-        await env.DB.prepare("UPDATE accounts SET role = ? WHERE id = ?").bind(role, target.id).run();
-        await audit(env, actor.id, "account_role_changed", { target: target.username, previous_role: target.role, role });
-        return output([`Роль ${target.username} изменена: ${target.role} → ${role}.`]);
+        if (target.account_role === "owner") return json({ error: "protected_owner", message: "Роль владельца нельзя изменить этой командой." }, 403);
+        const previousRole = target.account_role === "admin" ? "admin" : (target.staff_role || "user");
+        if (role === "admin" || role === "user") {
+          await env.DB.prepare("UPDATE accounts SET role = ? WHERE id = ?").bind(role, target.id).run();
+          await env.DB.prepare("DELETE FROM moon_account_staff_roles WHERE account_id = ?").bind(target.id).run();
+        } else {
+          await env.DB.prepare("UPDATE accounts SET role = 'user' WHERE id = ?").bind(target.id).run();
+          await env.DB.prepare(
+            "INSERT INTO moon_account_staff_roles (account_id, role, assigned_by, assigned_at, updated_at) VALUES (?, ?, ?, ?, ?) " +
+            "ON CONFLICT(account_id) DO UPDATE SET role = excluded.role, assigned_by = excluded.assigned_by, updated_at = excluded.updated_at"
+          ).bind(target.id, role, actor.id, now, now).run();
+        }
+        await audit(env, actor.id, "account_role_changed", {
+          target: target.username, previous_role: previousRole, role
+        });
+        return output([`Роль ${target.username} изменена: ${previousRole} → ${role}.`]);
       }
 
       case "ban": {
