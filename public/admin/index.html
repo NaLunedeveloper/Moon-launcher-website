@@ -9,8 +9,20 @@
     <div class="admin-head"><a class="brand" href="/"><img src="/assets/moon-logo.webp" alt="" width="42" height="42"><span class="brand-name">MOON <b>LAUNCHER</b></span></a><a class="button ghost" href="/">На сайт ↗</a></div>
     <section class="admin-panel" id="authPanel"><div class="eyebrow">MOON BASE / ADMIN</div><h1>Панель управления</h1><p>Войди в Moon Account. Панель откроется только для аккаунтов с серверной ролью администратора или создателя.</p><div class="admin-field"><label for="adminUsername">Имя Moon Account</label><input id="adminUsername" autocomplete="username" maxlength="16"></div><div class="admin-field"><label for="adminPassword">Пароль Moon Account</label><input id="adminPassword" type="password" autocomplete="current-password" maxlength="128"></div><div class="admin-actions"><button class="button primary" id="connectButton" type="button">Войти в панель</button><a class="button ghost" href="/account/">Регистрация / Moon Account</a><span class="admin-message" id="authMessage" role="status"></span></div></section>
     <section class="admin-panel hidden" id="workspace">
-      <div class="eyebrow">CONTENT CONTROL</div><h2>Публикации</h2><p>Созданные записи сразу становятся публичными на сайте. Перед публикацией проверь текст и ссылки.</p>
-      <div class="admin-tabs" role="tablist"><button class="active" data-tab="newsForm" type="button">Новость</button><button data-tab="catalogForm" type="button">Материал</button><button data-tab="releaseForm" type="button">Релиз APK</button><button data-tab="versionsForm" type="button">Версия игры</button></div>
+      <div class="eyebrow">MOON BASE / CONTROL ROOM</div><h2>Панель Moon Launcher</h2>
+      <p id="workspaceRole" class="admin-message">Права загружаются из Moon Account.</p>
+      <div class="admin-tabs" role="tablist">
+        <button class="active" data-tab="newsForm" data-scope="manage_site" type="button">Новость</button>
+        <button data-tab="catalogForm" data-scope="manage_site" type="button">Материал</button>
+        <button data-tab="releaseForm" data-scope="manage_site" type="button">Релиз APK</button>
+        <button data-tab="versionsForm" data-scope="manage_site" type="button">Версия игры</button>
+        <button data-tab="catalogQueuePanel" data-scope="moderate_catalog" type="button">Модерация каталога</button>
+      </div>
+      <section id="catalogQueuePanel" class="hidden" aria-live="polite">
+        <div class="admin-queue-head"><div><h3>Очередь Moon Catalog</h3><p>Пользовательские публикации до появления в открытом каталоге.</p></div><button class="button ghost" type="button" id="refreshQueueButton">Обновить</button></div>
+        <div id="queueMessage" class="admin-message" role="status">Загружаем очередь…</div>
+        <div id="moderationQueue" class="moon-moderation-queue"></div>
+      </section>
       <form id="newsForm"><div class="admin-field"><label for="newsTitle">Заголовок</label><input id="newsTitle" maxlength="140" required></div><div class="admin-field"><label for="newsSummary">Краткое описание</label><textarea id="newsSummary" maxlength="320" required></textarea></div><div class="admin-field"><label for="newsBody">Полный текст</label><textarea id="newsBody" maxlength="12000" placeholder="Подробности новости"></textarea></div><button class="button primary" type="submit">Опубликовать новость</button></form>
       <form id="catalogForm" class="hidden"><div class="admin-field"><label for="itemTitle">Название материала</label><input id="itemTitle" maxlength="120" required></div><div class="admin-field"><label for="itemKind">Тип</label><select id="itemKind"><option value="mod">Мод</option><option value="resource_pack">Ресурспак</option><option value="shader">Шейдер</option><option value="tool">Инструмент</option></select></div><div class="admin-field"><label for="itemDescription">Описание</label><textarea id="itemDescription" maxlength="600" required></textarea></div><div class="admin-field"><label for="itemVersion">Версия Minecraft</label><input id="itemVersion" maxlength="40" placeholder="Например: 1.x.x"></div><div class="admin-field"><label for="itemLoader">Загрузчик / тип</label><input id="itemLoader" maxlength="60" placeholder="Например: Fabric, Forge или Vanilla"></div><div class="admin-field"><label for="itemUrl">Ссылка на скачивание (HTTPS)</label><input id="itemUrl" type="url" placeholder="https://…"></div><button class="button primary" type="submit">Опубликовать материал</button></form>
       <form id="releaseForm" class="hidden"><div class="admin-field"><label for="releaseVersionInput">Версия лаунчера</label><input id="releaseVersionInput" maxlength="40" placeholder="Например: 1.0.0" required></div><div class="admin-field"><label for="releaseNotesInput">Описание обновления</label><textarea id="releaseNotesInput" maxlength="2000" placeholder="Что нового в этой версии?"></textarea></div><div class="admin-field"><label for="releaseUrlInput">Прямая ссылка на APK (HTTPS)</label><input id="releaseUrlInput" type="url" placeholder="https://…" required></div><div class="admin-field"><label for="releaseSizeInput">Размер файла</label><input id="releaseSizeInput" maxlength="30" placeholder="Например: 85 MB"></div><div class="admin-field"><label for="releaseShaInput">SHA-256 (если есть)</label><input id="releaseShaInput" maxlength="64" placeholder="64 шестнадцатеричных символа"></div><button class="button primary" type="submit">Опубликовать APK</button></form>
@@ -19,6 +31,19 @@
       <div class="admin-actions" style="margin-top:20px"><button class="button ghost" type="button" id="disconnectButton">Отключиться</button></div>
     </section>
   </main>
+  <style>
+    .admin-queue-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:8px 0 16px}
+    .admin-queue-head h3{margin:0 0 5px}
+    .admin-queue-head p{margin:0;color:#a8a2bd;font-size:13px}
+    .moon-moderation-queue{display:grid;gap:12px}
+    .moon-queue-item{padding:16px;border:1px solid rgba(164,139,255,.25);border-radius:16px;background:linear-gradient(135deg,rgba(48,40,83,.55),rgba(17,19,39,.8))}
+    .moon-queue-item h4{margin:0 0 6px;color:#f2edff}
+    .moon-queue-item p{margin:7px 0;color:#bcb6d1;white-space:pre-wrap;overflow-wrap:anywhere}
+    .moon-queue-meta{font-size:12px;color:#9e97b5}
+    .moon-queue-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .moon-queue-actions .button{min-width:120px}
+    .moon-role-mini{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:20px;border:1px solid rgba(168,144,255,.5);color:#e6dcff;font-size:10px;font-weight:800}
+  </style>
   <script src="/admin/admin.js" defer></script>
 </body>
 </html>
