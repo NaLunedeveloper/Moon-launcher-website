@@ -35,3 +35,6 @@
 .catalog-role-badge span{color:#9df0cb;font-size:11px}
 .catalog-role-details{flex-basis:100%;padding:7px 9px;border-left:2px solid #a48aff;color:#bcb5d3;font-size:9px;line-height:1.6}
 .catalog-role-details.hidden{display:none!important}
+
+.catalog-author-link{text-decoration:none}
+.catalog-author-link:hover strong{color:#c8b7ff;text-decoration:underline}
