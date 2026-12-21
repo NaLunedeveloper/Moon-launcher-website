@@ -70,7 +70,11 @@ async function loadNews() {
 }
 
 function kindLabel(kind) {
-  return ({ mod: "МОД", resource_pack: "РЕСУРСПАК", shader: "ШЕЙДЕР", tool: "ИНСТРУМЕНТ" })[kind] || "МАТЕРИАЛ";
+  return ({
+    mod: "МОД", resource_pack: "РЕСУРСПАК", resourcepack: "РЕСУРСПАК",
+    shader: "ШЕЙДЕР", shaderpack: "ШЕЙДЕР", modpack: "СБОРКА",
+    build: "СБОРКА", layout: "РАСКЛАДКА", skin: "СКИН", tool: "ИНСТРУМЕНТ"
+  })[kind] || "МАТЕРИАЛ";
 }
 async function loadCatalog() {
   const list = $("#catalogList");
@@ -88,15 +92,29 @@ async function loadCatalog() {
     }
     list.innerHTML = items.map((item) => {
       const download = safeUrl(item.download_url);
-      const tags = [item.minecraft_version, item.loader].filter(Boolean).map((tag) => `<span>${escapeHtml(tag)}</span>`).join("");
+      const tags = [item.minecraft_version || item.minecraft_versions, item.loader, item.source_launcher].filter(Boolean).map((tag) => `<span>${escapeHtml(tag)}</span>`).join("");
+      const type = item.kind || item.type || item.category;
+      const author = item.author || item.author_name || "";
+      const badge = item.author_verified
+        ? `<button class="catalog-role-badge" type="button" aria-expanded="false" title="Официальная роль Moon Account">${escapeHtml(item.author_badge || "✓")} <span>✓</span></button><span class="catalog-role-details hidden">${escapeHtml(item.author_role_label || "Официальный профиль")}: ${escapeHtml(item.author_role_description || "Роль подтверждена сервером Moon Account.")}</span>`
+        : "";
       return `<article class="catalog-card">
-        <span class="card-kicker"><i></i> ${escapeHtml(kindLabel(item.kind))}</span>
+        <span class="card-kicker"><i></i> ${escapeHtml(kindLabel(type))}</span>
         <h3>${escapeHtml(item.title)}</h3>
         <p>${escapeHtml(item.description || "Описание скоро появится.")}</p>
         <div class="catalog-meta">${tags || "<span>Minecraft</span>"}</div>
+        ${author ? `<div class="catalog-author">Автор: <a class="catalog-author-link" href="/account/?user=${encodeURIComponent(author)}"><strong>${escapeHtml(author)}</strong></a> ${badge}</div>` : ""}
         ${download ? `<a class="catalog-link" href="${escapeHtml(download)}" target="_blank" rel="noopener noreferrer">Открыть материал ↗</a>` : ""}
       </article>`;
     }).join("");
+    $(".catalog-role-badge", list).forEach((button) => {
+      button.addEventListener("click", () => {
+        const details = button.nextElementSibling;
+        const opening = details?.classList.contains("hidden");
+        if (details) details.classList.toggle("hidden", !opening);
+        button.setAttribute("aria-expanded", String(Boolean(opening)));
+      });
+    });
   } catch {
     $("#catalogCount").textContent = "Каталог недоступен";
     showEmpty(list, "Не удалось загрузить каталог", "Проверь подключение к серверу и попробуй позже.");

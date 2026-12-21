@@ -33,9 +33,19 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare("UPDATE accounts SET failed_login_count = 0, locked_until = NULL, last_login_at = ? WHERE id = ?")
       .bind(timestamp, account.id).run();
     const session = await createSession(env, account.id);
-    const user = await env.DB.prepare(
-      "SELECT id, username, role, minecraft_username, minecraft_uuid, created_at, last_login_at FROM accounts WHERE id = ?"
-    ).bind(account.id).first();
+    let user;
+    try {
+      user = await env.DB.prepare(
+        "SELECT a.id, a.username, a.role AS account_role, " +
+        "CASE WHEN a.role IN ('owner', 'admin') THEN a.role ELSE COALESCE(sr.role, 'user') END AS role, " +
+        "sr.role AS staff_role, a.minecraft_username, a.minecraft_uuid, a.offline_minecraft_username, a.created_at, a.last_login_at " +
+        "FROM accounts a LEFT JOIN moon_account_staff_roles sr ON sr.account_id = a.id WHERE a.id = ?"
+      ).bind(account.id).first();
+    } catch {
+      user = await env.DB.prepare(
+        "SELECT id, username, role, role AS account_role, minecraft_username, minecraft_uuid, created_at, last_login_at FROM accounts WHERE id = ?"
+      ).bind(account.id).first();
+    }
     await env.DB.prepare("INSERT INTO audit_log (actor_id, action, details, created_at) VALUES (?, 'account_login', '{}', ?)")
       .bind(account.id, timestamp).run();
     return json({ ok: true, access_token: session.token, token_type: "Bearer", expires_at: session.expiresAt, user: safeAccount(user) }, 200, { "Set-Cookie": sessionCookie(session.token) });
