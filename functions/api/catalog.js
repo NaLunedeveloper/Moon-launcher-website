@@ -148,7 +148,19 @@ async function listItems(url, env, user) {
   }
   sql += "ORDER BY c.created_at DESC LIMIT ?";
   values.push(limit);
-  const result = await env.DB.prepare(sql).bind(...values).all();
+  let result;
+  try {
+    result = await env.DB.prepare(sql).bind(...values).all();
+  } catch (error) {
+    // Older D1 databases can continue serving the public catalog until migration 0008 is applied.
+    const legacySql = sql
+      .replace(
+        ",\n      CASE WHEN a.role IN ('owner', 'admin') THEN a.role ELSE COALESCE(sr.role, 'user') END AS author_role",
+        ""
+      )
+      .replace("\n    LEFT JOIN moon_account_staff_roles sr ON sr.account_id = a.id", "");
+    result = await env.DB.prepare(legacySql).bind(...values).all();
+  }
   const storageAvailable = Boolean(env.CATALOG_FILES);
   const publicList = !own && !pending;
   return json({
