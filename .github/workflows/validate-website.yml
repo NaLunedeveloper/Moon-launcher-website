@@ -20,6 +20,8 @@ jobs:
           node-version: 22
       - name: Check required website files
         run: npm run build
+      - name: Check public website JavaScript syntax
+        run: node --check public/app.js
       - name: Check server JavaScript syntax
         shell: bash
         run: |
