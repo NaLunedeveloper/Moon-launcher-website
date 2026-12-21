@@ -1,5 +1,11 @@
 # Moon Launcher Website
 
-Отдельный репозиторий сайта Moon Launcher. Исходники сайта, API, каталог и миграции находятся отдельно от Android-приложения в `NaLunedeveloper/Moon-Launcher`.
+Отдельный репозиторий официального сайта Moon Launcher.
 
-Сайт развёртывается отдельно от Android-лаунчера. Пакеты APK и релизы приложения остаются в репозитории `NaLunedeveloper/Moon-Launcher`.
+- `public/` — страницы сайта, оформление, аккаунт, админ-панель и каталог.
+- `functions/` — серверный API сайта и Moon Account.
+- `migrations/` — миграции базы данных.
+- `site-overlay/` — исходные обновления серверных маршрутов, каталога и ассетов.
+- Android-приложение и APK-релизы находятся в [NaLunedeveloper/Moon-Launcher](https://github.com/NaLunedeveloper/Moon-Launcher).
+
+Веб-исходники отделены от Android-проекта. Код API в этой копии пока сохраняет прежнюю реализацию Cloudflare Pages Functions с D1/R2; перед публикацией на Layero серверные функции и хранилище нужно адаптировать к поддерживаемому Layero runtime.

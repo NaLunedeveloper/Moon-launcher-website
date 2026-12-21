@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d22">
+<title>Moon Catalog — Moon Launcher</title>
+<style>
+:root{color-scheme:dark;--bg:#0e0b1c;--panel:#17132b;--panel2:#211a3a;--line:#39305d;--text:#f4f0ff;--muted:#b7aecf;--accent:#9a78ff;--blue:#6ca9ff;--good:#7de0be;--warn:#ffd28a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#302052 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#172b53 0,transparent 30%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:34px 0 70px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.moon{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#a78bfa,#5575dd);display:grid;place-items:center;font-size:25px;box-shadow:0 10px 35px #7657d555}.eyebrow{color:#c3b4ff;letter-spacing:.14em;text-transform:uppercase;font-size:11px;font-weight:800}.brand h1{margin:0;font-size:22px}.top a,.btn{border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--text);background:#201a35;text-decoration:none;font-weight:700;cursor:pointer}.hero{padding:42px 0 28px}.hero h2{font-size:clamp(34px,6vw,58px);letter-spacing:-.05em;line-height:1.04;margin:10px 0 12px}.hero p{max-width:720px;color:var(--muted);margin:0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.toolbar input,.toolbar select,.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:#120f23;color:var(--text);padding:12px 13px;font:inherit}.toolbar .search{flex:1;min-width:190px}.toolbar select{width:auto;min-width:160px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{border:1px solid var(--line);background:#17132b;color:var(--muted);border-radius:999px;padding:8px 13px;cursor:pointer}.tab.active{background:#5b3a9d;border-color:#9673ed;color:white}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}.card{background:linear-gradient(150deg,#211b3c,#151226);border:1px solid var(--line);border-radius:18px;padding:18px;min-height:210px;display:flex;flex-direction:column;box-shadow:0 14px 36px #0002}.type{display:inline-flex;width:fit-content;padding:5px 9px;border-radius:99px;background:#473276;color:#ded2ff;font-size:11px;font-weight:800}.card h3{margin:12px 0 7px;font-size:19px;overflow-wrap:anywhere}.desc{color:var(--muted);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.meta{display:flex;gap:10px;flex-wrap:wrap;color:#a89fbe;font-size:11px;margin:12px 0}.card .btn{margin-top:auto;text-align:center;background:linear-gradient(110deg,#7856d9,#496fca);border:0}.empty,.notice{padding:22px;background:#18132b;border:1px solid var(--line);border-radius:16px;color:var(--muted)}.notice{margin:16px 0;font-size:13px;background:linear-gradient(110deg,#1b1a35,#17162b);border-color:#45406b;color:#c9c4dc}.notice strong{color:#c4b5fd}.modal{display:none;margin:20px 0;padding:22px;background:#1a1530;border:1px solid #66519a;border-radius:18px}.modal.open{display:block}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px;color:#d9d1eb;font-size:13px}.field.full{grid-column:1/-1}.field input,.field textarea,.field select{font-size:14px}.field textarea{min-height:90px;resize:vertical}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.primary{background:linear-gradient(110deg,#8b5cf6,#4e75db);border:0;color:white}.muted{color:var(--muted)}#status{min-height:23px;margin-top:10px;color:var(--good);font-size:13px}.footer{margin-top:30px;color:#8f86a8;font-size:12px}
+@media(max-width:600px){main{width:calc(100% - 22px);padding-top:18px}.hero{padding-top:30px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.toolbar select{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <div class="brand"><div class="moon">☾</div><div><div class="eyebrow">MOON LAUNCHER</div><h1>Moon Catalog</h1></div></div>
+  <a href="/account/">Moon Account ↗</a>
+</header>
+<section class="hero">
+  <div class="eyebrow">COMMUNITY CONTENT</div>
+  <h2>Твоя игра.<br>Твои настройки.</h2>
+  <p>Сборки Minecraft, ресурс-паки, шейдеры, моды, раскладки управления и пресеты оформления от сообщества Moon.</p>
+</section>
+<div class="notice"><strong>Moon Community:</strong> здесь собраны публикации пользователей. Ссылки на проекты можно отправлять сразу; каждая публикация появляется в общем каталоге после проверки. Прямая загрузка файлов появится после подключения файлового хранилища.</div>
+<div class="toolbar">
+  <input class="search" id="search" placeholder="Поиск по названию, описанию, версии или автору…">
+  <select id="sortType" aria-label="Тип материала">
+    <option value="">Все материалы</option><option value="build">Сборки</option><option value="resourcepack">Ресурс-паки</option><option value="shaderpack">Шейдеры</option><option value="mod">Моды</option><option value="modpack">Модпаки</option><option value="layout">Раскладки</option><option value="skin">Скины</option><option value="customization">Пресеты оформления</option><option value="other">Другое</option>
+  </select>
+  <button class="btn primary" id="publish">＋ Опубликовать</button>
+</div>
+<div class="tabs"><button class="tab active" data-mode="public">Популярное / новое</button><button class="tab" data-mode="mine">Мои публикации</button><button class="tab" data-mode="pending" id="moderationTab" hidden>Модерация</button></div>
+<section class="modal" id="uploadPanel">
+  <h2 style="margin:0 0 7px">Новая публикация</h2>
+  <p class="muted" style="margin:0 0 16px;font-size:13px">Для публикации войди в Moon Account. Максимальный размер файла — 100 МБ. Новые материалы сначала отправляются на модерацию.</p>
+  <form id="uploadForm">
+    <div class="fields">
+      <label class="field">Название<input name="title" minlength="3" maxlength="80" required placeholder="Например, Moon Survival Pack"></label>
+      <label class="field">Тип материала<select name="type" required><option value="build">Сборка Minecraft</option><option value="resourcepack">Ресурс-пак</option><option value="shaderpack">Шейдеры</option><option value="mod">Мод (.jar)</option><option value="modpack">Модпак</option><option value="layout">Раскладка управления</option><option value="skin">Скин (.png)</option><option value="customization">Пресет кастомизации</option><option value="other">Другое</option></select></label>
+      <label class="field">Версия Minecraft<input name="minecraft_version" maxlength="32" placeholder="Например, 1.20.1"></label>
+      <label class="field">Версия / номер релиза<input name="version" maxlength="32" placeholder="Например, 1.0.0"></label>
+      <label class="field">Формат / исходный лаунчер<select name="source_launcher"><option value="">Не указан</option><option value="Moon">Moon</option><option value="Zalith 2">Zalith Launcher 2</option><option value="FCL">Fold Craft Launcher</option><option value="Cryogenic">Cryogenic Launcher</option><option value="Other">Другой</option></select></label>
+      <label class="field">Теги<input name="tags" maxlength="120" placeholder="PvP, survival, touch"></label>
+      <label class="field full">Описание<textarea name="description" maxlength="1500" placeholder="Что входит в публикацию, совместимость и особенности…"></textarea></label>
+      <label class="field full">Ссылка на страницу или файл<input name="download_url" type="url" maxlength="1000" placeholder="https://modrinth.com/mod/... или ссылка на GitHub"></label>
+      <label class="field full">Или файл (до 100 МБ)<input name="file" type="file"><small class="muted" id="fileHint">Когда R2 подключён, можно загружать ZIP, MRPack, MCPack, JAR и JSON. Сейчас доступна публикация внешних ссылок.</small></label>
+    </div>
+    <div class="actions"><button class="btn primary" type="submit">Отправить на модерацию</button><button class="btn" type="button" id="cancelUpload">Отмена</button></div>
+    <div id="status" role="status"></div>
+  </form>
+</section>
+<div id="items" class="grid" aria-live="polite"><div class="empty">Загружаем Moon Catalog…</div></div>
+<div class="footer">Moon Catalog · Пользовательские файлы хранятся отдельно от аккаунтов. Импорт должен проверять формат, совместимость и безопасное распаковывание.</div>
+</main>
+<script>
+(() => {
+  const items = document.getElementById('items');
+  const search = document.getElementById('search');
+  const sortType = document.getElementById('sortType');
+  const panel = document.getElementById('uploadPanel');
+  const form = document.getElementById('uploadForm');
+  const status = document.getElementById('status');
+  const labels = {build:'Сборка',resourcepack:'Ресурс-пак',shaderpack:'Шейдеры',mod:'Мод',modpack:'Модпак',layout:'Раскладка',skin:'Скин',customization:'Кастомизация',other:'Другое'};
+  let mode = 'public', timer, isModerator = false, storageAvailable = false, linkPublishEnabled = false;
+  let loadSequence = 0, activeLoad = null;
+  const token = () => sessionStorage.getItem('moonAccessToken') || '';
+  const headers = () => token() ? {Authorization:'Bearer '+token()} : {};
+  async function sessionIsValid() {
+    const readSession = async useBearer => {
+      const requestHeaders = useBearer ? headers() : {};
+      const response = await fetch('/api/auth/me', {
+        headers:requestHeaders, credentials:'same-origin', cache:'no-store'
+      });
+      const data = await response.json();
+      return {response, data};
+    };
+    try {
+      let result = await readSession(Boolean(token()));
+      // A stale local bearer token must not mask a valid HttpOnly Moon Account cookie.
+      if ((!result.response.ok || result.data.authenticated !== true) && token()) {
+        result = await readSession(false);
+        if (result.response.ok && result.data.authenticated === true) {
+          sessionStorage.removeItem('moonAccessToken');
+        }
+      }
+      isModerator = Boolean(result.data.authenticated && result.data.user && result.data.user.permissions && result.data.user.permissions.admin_console);
+      document.getElementById('moderationTab').hidden = !isModerator;
+      return result.response.ok && result.data.authenticated === true && Boolean(result.data.user);
+    } catch {
+      document.getElementById('moderationTab').hidden = true;
+      return false;
+    }
+  }
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const size = value => value < 1024*1024 ? (value/1024).toFixed(0)+' КБ' : (value/1024/1024).toFixed(1)+' МБ';
+  function card(item) {
+    const meta = [item.minecraft_version && 'MC '+item.minecraft_version,item.version && 'v'+item.version,item.source_launcher,item.author,item.file_size ? size(item.file_size) : (item.external_link ? 'Внешняя ссылка' : ''),item.downloads+' загрузок'].filter(Boolean);
+    const review = mode==='pending' ? '<div class="actions"><button class="btn primary" data-review="approved" data-id="'+escapeHtml(item.id)+'">Одобрить</button><button class="btn" data-review="rejected" data-id="'+escapeHtml(item.id)+'">Отклонить</button></div>' : '';
+    const action = item.status==='approved' ? '<a class="btn" href="'+escapeHtml(item.download_url)+'" target="_blank" rel="noopener noreferrer">'+(item.external_link?'Открыть источник ↗':'Скачать · '+size(item.file_size))+'</a>' : '';
+    return '<article class="card"><span class="type">'+escapeHtml(labels[item.type] || item.type)+'</span><h3>'+escapeHtml(item.title)+'</h3><div class="desc">'+escapeHtml(item.description || 'Описание отсутствует.')+'</div><div class="meta">'+meta.map(escapeHtml).join(' · ')+'</div>'+(mode!=='public'?'<div class="meta">Статус: '+escapeHtml(item.status)+'</div>':'')+action+review+'</article>';
+  }
+  async function load() {
+    const requestId = ++loadSequence;
+    if (activeLoad) activeLoad.abort();
+    const controller = new AbortController();
+    activeLoad = controller;
+    items.innerHTML = '<div class="empty">Загружаем…</div>';
+    const query = new URLSearchParams();
+    if (sortType.value) query.set('type',sortType.value);
+    const searchTerm = search.value.trim();
+    if (searchTerm) query.set('q',searchTerm);
+    if (mode==='mine') query.set('mine','1');
+    if (mode==='pending') query.set('pending','1');
+    try {
+      const res = await fetch('/api/catalog?'+query.toString(),{
+        headers:headers(), credentials:'same-origin', cache:'no-store', signal:controller.signal
+      });
+      const data = await res.json();
+      if (requestId !== loadSequence) return;
+      if (!res.ok) throw new Error(data.message || data.error || 'Не удалось открыть каталог.');
+      storageAvailable = data.storage_available === true;
+      linkPublishEnabled = data.link_publish_enabled === true;
+      const submitButton = form.querySelector('button[type=submit]');
+      submitButton.disabled = !(storageAvailable || linkPublishEnabled);
+      updateFileAccept();
+      const list = data.items || [];
+      let emptyMessage;
+      if (mode === 'public') {
+        emptyMessage = searchTerm
+          ? 'По запросу «' + escapeHtml(searchTerm) + '» ничего не найдено. Попробуй другое название, версию или категорию.'
+          : 'Пока нет одобренных материалов. Опубликуй ссылку — после проверки она появится здесь.';
+      } else if (mode === 'mine') {
+        emptyMessage = 'У тебя пока нет публикаций. Нажми «Опубликовать», чтобы добавить первую.';
+      } else {
+        emptyMessage = 'Очередь модерации пуста.';
+      }
+      items.innerHTML = list.length ? list.map(card).join('') : '<div class="empty">'+emptyMessage+'</div>';
+    } catch (e) {
+      if (e.name === 'AbortError' || requestId !== loadSequence) return;
+      const message = e.message || (mode==='mine' ? 'Войди в Moon Account, чтобы видеть свои публикации.' : mode==='pending' ? 'Очередь модерации доступна только администраторам Moon.' : 'Не удалось загрузить каталог.');
+      items.innerHTML = '<div class="empty">'+escapeHtml(message)+'</div>';
+    } finally {
+      if (requestId === loadSequence && activeLoad === controller) activeLoad = null;
+    }
+  }
+  document.getElementById('publish').addEventListener('click',async () => {
+    if (!(await sessionIsValid())) { location.href='/account/'; return; }
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) panel.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  document.getElementById('cancelUpload').addEventListener('click',() => panel.classList.remove('open'));
+  document.querySelectorAll('.tab').forEach(button => button.addEventListener('click',() => {
+    mode = button.dataset.mode;
+    document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active',el===button));
+    load();
+  }));
+  items.addEventListener('click', async event => {
+    const button = event.target.closest('[data-review]');
+    if (!button || !(await sessionIsValid()) || !isModerator) return;
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/catalog/'+encodeURIComponent(button.dataset.id)+'/moderate', {
+        method:'POST', headers:{...headers(),'Content-Type':'application/json'},
+        credentials:'same-origin', body:JSON.stringify({status:button.dataset.review})
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || result.error || 'Не удалось изменить статус');
+      await load();
+    } catch (error) {
+      button.disabled = false;
+      status.textContent = error.message;
+    }
+  });
+  const typeInput = form.querySelector('[name=type]');
+  const fileInput = form.querySelector('[name=file]');
+  const fileHint = document.getElementById('fileHint');
+  function updateFileAccept() {
+    const type = typeInput.value;
+    const accept = {
+      build:'.zip,.mrpack', resourcepack:'.zip,.mcpack', shaderpack:'.zip',
+      mod:'.jar', modpack:'.zip,.mrpack', layout:'.json', skin:'.png', customization:'.json', other:'.zip,.json,.png,.jpg,.webp'
+    };
+    fileInput.accept = accept[type] || '';
+    fileInput.disabled = !storageAvailable;
+    fileHint.textContent = !storageAvailable ? 'Прямая загрузка файлов появится после подключения R2. Сейчас используй поле ссылки выше.' : (type==='customization' ? 'Поддерживаются JSON-пресеты Moon и совместимые конфигурации.' : 'Допустимые форматы для выбранного типа: '+fileInput.accept);
+  }
+  typeInput.addEventListener('change', updateFileAccept);
+  updateFileAccept();
+  sessionIsValid();
+  search.addEventListener('input',() => {clearTimeout(timer);timer=setTimeout(load,250);});
+  sortType.addEventListener('change',load);
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    if (!(await sessionIsValid())) {location.href='/account/';return;}
+    const button=form.querySelector('button[type=submit]');
+    button.disabled=true; status.textContent='Загружаем файл и отправляем на модерацию…';
+    const data=new FormData(form);
+    const rawTags=String(data.get('tags')||'').split(',').map(x=>x.trim()).filter(Boolean);
+    data.set('tags',JSON.stringify(rawTags));
+    const selectedFile = data.get('file');
+    const hasFile = selectedFile instanceof File && selectedFile.size > 0;
+    const externalUrl = String(data.get('download_url') || '').trim();
+    if (!hasFile && !externalUrl) {
+      status.textContent='Выбери файл или добавь ссылку на проект/файл.';
+      button.disabled=false;
+      return;
+    }
+    if (hasFile && externalUrl) {
+      status.textContent='Выбери один способ публикации: файл или ссылка.';
+      button.disabled=false;
+      return;
+    }
+    if (hasFile && !storageAvailable) {
+      status.textContent='Загрузка файлов временно отключена. Добавь ссылку или дождись подключения R2.';
+      button.disabled=false;
+      return;
+    }
+    if (!hasFile) data.delete('file');
+    try {
+      const response=await fetch('/api/catalog',{method:'POST',headers:headers(),body:data,credentials:'same-origin'});
+      const result=await response.json();
+      if(!response.ok) throw new Error(result.message||result.error||'Ошибка загрузки');
+      status.textContent=result.message||'Отправлено на модерацию.';
+      form.reset(); mode='mine';
+      document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.mode==='mine'));
+      await load();
+    } catch(error) {status.textContent=error.message;}
+    finally {button.disabled=false;}
+  });
+  load();
+})();
+</script>
+</body></html>

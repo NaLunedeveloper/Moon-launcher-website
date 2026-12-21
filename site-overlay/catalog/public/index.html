@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0a19">
+  <title>Moon Catalog — Moon Launcher</title>
+  <link rel="stylesheet" href="/catalog/catalog.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">☾ MOON CATALOG</div>
+      <nav><a href="/">Главная</a> · <a href="/account/">Moon Account</a></nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Твой Minecraft.<br>Твои настройки.</h1>
+        <p>Каталог пользовательских сборок, ресурс-паков, шейдеров, модпаков, раскладок управления и пресетов кастомизации. Публикации проходят проверку перед появлением в общем каталоге.</p>
+      </section>
+
+      <section class="panel">
+        <input id="catalogSearch" class="search" type="search" placeholder="Поиск по материалам…">
+        <div id="catalogCategories" class="chips">
+          <button class="active" data-category="">Все</button>
+          <button data-category="builds">Сборки</button>
+          <button data-category="resource-packs">Ресурс-паки</button>
+          <button data-category="shaders">Шейдеры</button>
+          <button data-category="mods">Моды</button>
+          <button data-category="modpacks">Модпаки</button>
+          <button data-category="layouts">Раскладки</button>
+          <button data-category="skins">Скины</button>
+          <button data-category="customization">Кастомизация</button>
+        </div>
+        <div id="catalogGrid" class="grid"></div>
+        <p id="catalogStatus" class="status">Загружаем каталог…</p>
+      </section>
+
+      <section class="panel">
+        <h2>Опубликовать материал</h2>
+        <p class="small">Нужен Moon Account. Новый файл сначала получает статус «На проверке».</p>
+        <div class="form-grid">
+          <label class="field">Название<input id="publishTitle" maxlength="80" required></label>
+          <label class="field">Категория
+            <select id="publishCategory">
+              <option value="builds">Сборки</option><option value="resource-packs">Ресурс-паки</option>
+              <option value="shaders">Шейдеры</option><option value="mods">Моды</option>
+              <option value="modpacks">Модпаки</option><option value="layouts">Раскладки</option>
+              <option value="skins">Скины</option><option value="customization">Кастомизация</option>
+              <option value="other">Другое</option>
+            </select>
+          </label>
+          <label class="field">Версии Minecraft<input id="publishVersions" placeholder="Например: 1.20.1, 1.21.1"></label>
+          <label class="field">Исходный лаунчер
+            <select id="publishSource"><option value="moon">Moon</option><option value="zalith2">Zalith Launcher 2</option><option value="fcl">FCL</option><option value="cryogenic">Cryogenic Launcher</option><option value="other">Другой</option></select>
+          </label>
+          <label class="field full">Описание<textarea id="publishDescription" maxlength="1200"></textarea></label>
+          <label class="field full">Файл (до 50 МБ)<input id="publishFile" type="file" accept=".zip,.mrpack,.mcpack,.jar,.json,.png,.jpg,.webp" required></label>
+        </div>
+        <button id="publishButton" class="btn primary" style="margin-top:12px">Загрузить на проверку</button>
+        <p id="publishStatus" class="status"></p>
+      </section>
+
+      <section class="panel import-panel">
+        <h2>Импорт раскладки или пресета</h2>
+        <p class="small">Поддерживается импорт JSON или ZIP-архива с JSON-конфигурацией. Исходная структура сохраняется в Moon preset envelope, без исполнения стороннего кода.</p>
+        <div class="form-grid">
+          <label class="field">Из какого лаунчера
+            <select id="importSource"><option value="auto">Автоопределение</option><option value="zalith2">Zalith Launcher 2</option><option value="fcl">FCL</option><option value="cryogenic">Cryogenic Launcher</option><option value="moon">Moon</option></select>
+          </label>
+          <label class="field">Тип пресета
+            <select id="importCategory"><option value="layouts">Раскладка управления</option><option value="customization">Кастомизация / тема</option></select>
+          </label>
+          <label class="field full">Файл JSON или ZIP<input id="importFile" type="file" accept=".json,.zip"></label>
+          <label class="field full">Название в каталоге<input id="importTitle" maxlength="80" placeholder="Название пресета"></label>
+        </div>
+        <p id="importStatus" class="status"></p>
+        <button id="importPublishButton" class="btn primary">Опубликовать импортированный пресет</button>
+      </section>
+      <section class="panel" id="myUploadsPanel">
+        <h2>Мои публикации</h2>
+        <p class="small">Новые материалы появляются в каталоге после проверки модератором Moon.</p>
+        <div id="myUploadGrid" class="grid"></div>
+        <p id="myUploadStatus" class="status">Загружаем твои публикации…</p>
+        <a class="btn" href="/account/">Открыть Moon Account</a>
+      </section>
+
+      <section class="panel" id="moderationPanel" hidden>
+        <h2>Очередь модерации Moon</h2>
+        <div id="moderationQueue" class="grid"></div>
+        <p id="moderationStatus" class="status"></p>
+      </section>
+    </main>
+    <footer>Moon Launcher · Community Catalog · Не загружай файлы, на которые у тебя нет прав распространения.</footer>
+  </div>
+  <script type="module" src="/catalog/catalog.js"></script>
+</body>
+</html>

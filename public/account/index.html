@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080916">
+  <title>Moon Account — Moon Launcher</title>
+  <link rel="icon" href="/assets/moon-logo.webp" type="image/webp">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="admin-body">
+  <main class="admin-shell">
+    <div class="admin-head">
+      <a class="brand" href="/"><img src="/assets/moon-logo.webp" alt="" width="42" height="42"><span class="brand-name">MOON <b>LAUNCHER</b></span></a>
+      <a class="button ghost" href="/">На сайт ↗</a>
+    </div>
+
+    <section class="admin-panel" id="accountPanel">
+      <div class="eyebrow">MOON BASE / ACCOUNT</div>
+      <h1>Moon Account</h1>
+      <p>Один аккаунт для сайта и авторизованных функций Moon Launcher. Игровой вход Microsoft и Minecraft остаётся отдельным.</p>
+
+      <div id="accountStatus" class="admin-message" role="status" aria-live="polite">Проверяем сеанс…</div>
+
+      <div id="accountForms">
+        <div class="admin-tabs" role="tablist" aria-label="Вход или регистрация">
+          <button class="active" type="button" data-mode="login">Войти</button>
+          <button type="button" data-mode="register">Регистрация</button>
+        </div>
+
+        <form id="loginForm">
+          <div class="admin-field"><label for="loginUsername">Имя аккаунта</label><input id="loginUsername" name="username" autocomplete="username" maxlength="16" required></div>
+          <div class="admin-field"><label for="loginPassword">Пароль Moon Account</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required></div>
+          <button class="button primary" type="submit">Войти в Moon Account</button>
+        </form>
+
+        <form id="registerForm" class="hidden">
+          <div class="admin-field"><label for="registerUsername">Имя аккаунта</label><input id="registerUsername" name="username" autocomplete="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required><small>3–16 символов: латинские буквы, цифры и _</small></div>
+          <div class="admin-field"><label for="registerPassword">Новый пароль</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><small>Используй новый пароль, не пароль от Microsoft или Minecraft.</small></div>
+          <div class="admin-field hidden" id="ownerCodeField"><label for="ownerCode">Код подтверждения создателя</label><input id="ownerCode" name="owner_code" type="password" autocomplete="off" maxlength="256"><small>Нужен только для первой регистрации зарезервированного аккаунта NaLune. Код хранится в секретах проекта, не в исходниках.</small></div>
+          <button class="button primary" type="submit">Создать Moon Account</button>
+        </form>
+      </div>
+
+      <div id="accountProfile" class="hidden">
+        <div class="admin-panel" style="margin:18px 0 0;background:#0a0e20">
+          <div class="eyebrow">ACCOUNT PROFILE</div>
+          <h2 id="profileName">—</h2>
+          <p id="profileRole">—</p>
+          <p id="profileMinecraft">Minecraft: не привязан</p>
+          <p id="profileSince"></p>
+        </div>
+        <p class="admin-message">Привязка Minecraft выполняется в Android-лаунчере после входа в Microsoft, чтобы сервер мог проверить настоящий игровой профиль.</p>
+        <div class="admin-actions" style="margin-top:18px">
+          <a class="button ghost" id="adminLink" href="/admin/">Панель администратора ↗</a>
+          <button class="button ghost" type="button" id="logoutButton">Выйти</button>
+        </div>
+      </div>
+    </section>
+    <p class="admin-message">Не используй пароль от Microsoft, Mojang или электронной почты. Moon Account — отдельная учётная запись проекта.</p>
+  </main>
+  <script src="/account/account.js" defer></script>
+</body>
+</html>

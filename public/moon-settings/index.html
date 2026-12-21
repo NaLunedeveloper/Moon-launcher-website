@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d22"><title>Moon Settings</title>
+<style>
+:root{color-scheme:dark;--bg:#0e0b1c;--panel:#1b1630;--line:#3a315e;--text:#f4f0ff;--muted:#b7aecf}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(ellipse at 12% 0%,#302052 0,transparent 36%),radial-gradient(ellipse at 100% 10%,#172b53 0,transparent 28%),var(--bg);font:15px/1.5 system-ui,sans-serif}
+main{width:min(900px,calc(100% - 28px));margin:auto;padding:28px 0 56px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#a78bfa,#5474d5);font-size:27px}.eyebrow{font-size:11px;letter-spacing:.16em;color:#c5b7ff;font-weight:800}.brand h1{margin:0;font-size:22px}.hero{padding:42px 0 25px}.hero h2{font-size:clamp(36px,6vw,58px);letter-spacing:-.05em;line-height:1.04;margin:0 0 12px}.hero p{max-width:680px;color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}.tile{display:block;color:inherit;text-decoration:none;padding:22px;min-height:180px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#211b3c,#151226)}.tile h3{margin:12px 0 7px;font-size:20px}.tile p{margin:0;color:var(--muted);font-size:13px}.symbol{font-size:28px}.arrow{display:inline-block;margin-top:18px;color:#c8b7ff;font-size:13px;font-weight:700}.note{margin-top:22px;padding:17px;border-radius:15px;border:1px solid var(--line);background:#18132b;color:var(--muted);font-size:13px}.note strong{color:#e1d5ff}.version{margin-top:28px;color:#8f86a8;font-size:12px}
+</style></head>
+<body><main>
+<header class="brand"><div class="logo">☾</div><div><div class="eyebrow">MOON LAUNCHER</div><h1>Moon Settings</h1></div></header>
+<section class="hero"><div class="eyebrow">YOUR MOON SPACE</div><h2>Настройки Moon.</h2><p>Управление Moon Account, пользовательским контентом и настройками подготовки Minecraft — в одном месте.</p></section>
+<section class="grid">
+<a class="tile" href="/account/"><div class="symbol">👤</div><h3>Moon Account</h3><p>Профиль, вход и регистрация, история сеансов и привязанные игровые аккаунты.</p><span class="arrow">Открыть аккаунт →</span></a>
+<a class="tile" href="/catalog/"><div class="symbol">✦</div><h3>Moon Catalog</h3><p>Сборки, ресурс-паки, шейдеры, моды, раскладки управления и пресеты сообщества.</p><span class="arrow">Открыть каталог →</span></a>
+<a class="tile" href="/catalog/?type=layout"><div class="symbol">⌘</div><h3>Раскладки управления</h3><p>Публикации и скачивание раскладок. Импортируй поддерживаемые JSON из FCL и Zalith 2 через импортёр лаунчера.</p><span class="arrow">Посмотреть раскладки →</span></a>
+<a class="tile" href="/catalog/?type=customization"><div class="symbol">◈</div><h3>Пресеты оформления</h3><p>Темы и пресеты оформления из Moon Catalog. Раскладки Cryogenic на формате Zalith 2 JSON можно импортировать в лаунчере; оформление Moon поддерживает переносимые JSON-пресеты.</p><span class="arrow">Открыть пресеты →</span></a>
+</section>
+<div class="note"><strong>Подготовка Minecraft:</strong> в основном разделе настроек лаунчера доступны отдельные команды для предварительной проверки и загрузки файлов в фоне, а также импорта раскладок Cryogenic/ZL2 в JSON-формате. Фоновая подготовка ускоряет последующий старт установленной игры, но не гарантирует запуск за ровно 3 секунды на каждом устройстве.</div>
+<div class="version">Moon Settings · Alpha 5 preview</div>
+</main></body></html>
