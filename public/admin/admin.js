@@ -134,6 +134,19 @@ function createQueueCard(item) {
     item.created_at ? new Date(item.created_at).toLocaleString("ru-RU") : ""
   ].filter(Boolean).join(" · ");
   card.append(meta);
+  if (item.author_verified) {
+    const badge = document.createElement("button");
+    badge.type = "button";
+    badge.className = "moon-role-mini";
+    badge.textContent = "✓ " + (item.author_badge || item.author_role_label || "OFFICIAL");
+    badge.title = item.author_role_label || "Официальная роль Moon Account";
+    const roleInfo = document.createElement("p");
+    roleInfo.className = "hidden";
+    roleInfo.textContent = (item.author_role_label || "Официальный профиль") + ": " +
+      (item.author_role_description || "Роль подтверждена сервером Moon Account.");
+    badge.addEventListener("click", () => roleInfo.classList.toggle("hidden"));
+    card.append(badge, roleInfo);
+  }
   if (item.description) {
     const description = document.createElement("p");
     description.textContent = item.description;
