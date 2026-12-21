@@ -64,7 +64,7 @@ export async function onRequestPost({ request, env }) {
       case "whoami":
         return output([
           `Аккаунт: ${actor.username}`,
-          `Роль: ${actor.role === "owner" ? "Создатель" : actor.role === "admin" ? "Администратор" : "Пользователь"}`,
+          `Роль: ${({ owner: "Владелец проекта", admin: "Администратор", moderator: "Модератор", developer: "Разработчик", user: "Пользователь" })[actor.role] || "Пользователь"}`,
           `ID: ${actor.id}`,
           `Minecraft: ${actor.minecraft_username || "не привязан"}`,
           `Создан: ${actor.created_at}`
