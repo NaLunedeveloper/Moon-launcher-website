@@ -92,6 +92,15 @@ function publicItem(row) {
     sha256: row.sha256,
     downloads: row.download_count, created_at: row.created_at,
     author: row.author_name || "Moon user",
+    author_role: row.author_role || "user",
+    author_role_label: ({
+      owner: "Владелец проекта", admin: "Администратор",
+      moderator: "Модератор", developer: "Разработчик", user: "Пользователь"
+    })[row.author_role] || "Пользователь",
+    author_badge: row.author_role && row.author_role !== "user"
+      ? ({ owner: "OWNER", admin: "ADMIN", moderator: "MOD", developer: "DEV" })[row.author_role]
+      : "",
+    author_verified: Boolean(row.author_role && row.author_role !== "user"),
     status: row.status,
     external_link: Boolean(row.external_url),
     download_url: "/api/catalog/" + row.id + "/download"
@@ -112,8 +121,11 @@ async function listItems(url, env, user) {
   if (own && !user) return json({ error: "auth_required" }, 401);
   if (pending && (!user || !["owner", "admin", "moderator"].includes(user.role))) return json({ error: "forbidden" }, 403);
   if (own && pending) return json({ error: "invalid_filter" }, 400);
-  let sql = `SELECT c.*, a.username AS author_name FROM moon_catalog_v2_items c
-    JOIN accounts a ON a.id = c.owner_id WHERE `;
+  let sql = `SELECT c.*, a.username AS author_name,
+      CASE WHEN a.role IN ('owner', 'admin') THEN a.role ELSE COALESCE(sr.role, 'user') END AS author_role
+    FROM moon_catalog_v2_items c
+    JOIN accounts a ON a.id = c.owner_id
+    LEFT JOIN moon_account_staff_roles sr ON sr.account_id = a.id WHERE `;
   const values = [];
   if (pending) {
     sql += "c.status = 'pending' ";
