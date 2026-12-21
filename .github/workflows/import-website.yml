@@ -1,0 +1,154 @@
+name: Import Moon Launcher website source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-website.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout website repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download Android project repository as website source
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          git clone --depth 1 https://github.com/NaLunedeveloper/Moon-Launcher.git "$RUNNER_TEMP/moon-launcher-source"
+          SOURCE="$RUNNER_TEMP/moon-launcher-source"
+          WORK="$RUNNER_TEMP/moon-website-work"
+          mkdir -p "$WORK/source" "$WORK/overlay"
+
+          for n in $(seq 1 7); do
+            printf -v part '%02d' "$n"
+            test -s "$SOURCE/moon-launcher-source-xz/${part}.part"
+          done
+          cat "$SOURCE"/moon-launcher-source-xz/*.part | base64 --decode > "$WORK/moon-launcher-source.tar.xz"
+          echo "b3524b41310f10250bda3a58ca7fdf55b12607eb196f5fece53f0a59d889bac4  $WORK/moon-launcher-source.tar.xz" | sha256sum --check
+          xz -t "$WORK/moon-launcher-source.tar.xz"
+          tar -xJf "$WORK/moon-launcher-source.tar.xz" -C "$WORK/source"
+          test -d "$WORK/source/Moon-Launcher-Site"
+
+          OVERLAY_B64="$WORK/moon-site-overlay.b64"
+          : > "$OVERLAY_B64"
+          for n in $(seq -w 0 10); do
+            test -s "$SOURCE/site-overlay/base64/${n}.part"
+            cat "$SOURCE/site-overlay/base64/${n}.part" >> "$OVERLAY_B64"
+          done
+          for i in $(seq 0 5); do
+            printf -v n '%02d' "$i"
+            test -s "$SOURCE/site-overlay/base64/11/${n}.part"
+            cat "$SOURCE/site-overlay/base64/11/${n}.part" >> "$OVERLAY_B64"
+          done
+          test -s "$SOURCE/site-overlay/base64/12.part"
+          cat "$SOURCE/site-overlay/base64/12.part" >> "$OVERLAY_B64"
+          base64 --decode "$OVERLAY_B64" > "$WORK/moon-site-overlay.tar.xz"
+          echo "6f0c7ff51881ad04d4d0ee8b4f6b6dcd4c2a91b55e14b54a2b7c5152a9eb14e0  $WORK/moon-site-overlay.tar.xz" | sha256sum --check
+          xz -t "$WORK/moon-site-overlay.tar.xz"
+          tar -xJf "$WORK/moon-site-overlay.tar.xz" -C "$WORK/overlay"
+          if [[ -d "$WORK/overlay/Moon-Launcher-Site" ]]; then
+            cp -a "$WORK/overlay/Moon-Launcher-Site/." "$WORK/source/Moon-Launcher-Site/"
+          fi
+
+          cp -a "$WORK/source/Moon-Launcher-Site/." "$GITHUB_WORKSPACE/"
+          cp -a "$SOURCE/site-overlay" "$GITHUB_WORKSPACE/site-overlay"
+
+          OWNER="$SOURCE/site-overlay/owner-flow"
+          test -s "$OWNER/_auth.js"
+          test -s "$OWNER/register.js"
+          test -s "$OWNER/link-minecraft.js"
+          test -s "$OWNER/link-offline-minecraft.js"
+          test -s "$OWNER/yggdrasil.js"
+          test -s "$OWNER/catalog.js"
+          test -s "$OWNER/catalog.html"
+          test -s "$OWNER/moon-settings.html"
+
+          cp "$OWNER/_auth.js" functions/_auth.js
+          cp "$OWNER/register.js" functions/api/auth/register.js
+          cp "$OWNER/link-minecraft.js" functions/api/auth/link-minecraft.js
+          cp "$OWNER/link-offline-minecraft.js" functions/api/auth/link-offline-minecraft.js
+          cp "$OWNER/0002_offline_minecraft_link.sql" migrations/0002_offline_minecraft_link.sql
+          mkdir -p functions/api/yggdrasil functions/api/catalog public/catalog public/moon-settings
+          cp "$OWNER/yggdrasil.js" "functions/api/yggdrasil/[[path]].js"
+          cp "$OWNER/0003_moon_yggdrasil.sql" migrations/0003_moon_yggdrasil.sql
+          cp "$OWNER/0005_moon_skins.sql" migrations/0005_moon_skins.sql
+          cp "$OWNER/catalog.js" "functions/api/catalog/[[path]].js"
+          cp "$OWNER/0004_moon_catalog.sql" migrations/0004_moon_catalog.sql
+          cp "$OWNER/0006_moon_catalog_performance.sql" migrations/0006_moon_catalog_performance.sql
+          cp "$OWNER/0007_moon_catalog_external_links.sql" migrations/0007_moon_catalog_external_links.sql
+          cp "$OWNER/catalog.html" public/catalog/index.html
+          cp "$OWNER/moon-settings.html" public/moon-settings/index.html
+          cp "$OWNER/account.js" public/account/account.js
+
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("site-overlay/owner-flow/catalog.js").read_text(encoding="utf-8")
+          expected = 'from "../../_auth.js";'
+          if source.count(expected) != 1:
+              raise SystemExit("Catalog API auth import was not found exactly once")
+          Path("functions/api/catalog.js").write_text(
+              source.replace(expected, 'from "../_auth.js";', 1),
+              encoding="utf-8"
+          )
+          PY
+
+          mkdir -p public/assets
+          base64 --decode site-overlay/assets/moon-space-background.webp.b64 > public/assets/moon-space-background.webp
+          test "$(wc -c < public/assets/moon-space-background.webp)" -eq 28296
+          python3 - <<'PY'
+          from pathlib import Path
+          asset = Path("public/assets/moon-space-background.webp").read_bytes()
+          if asset[:4] != b"RIFF" or asset[8:12] != b"WEBP":
+              raise SystemExit("Moon website background is not a valid WebP file")
+          PY
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate imported website
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          node ./scripts/check-build.mjs
+          node --check functions/api/yggdrasil/'[[path]].js'
+          node --check functions/api/catalog.js
+          node --check functions/api/catalog/'[[path]].js'
+          node --check functions/api/auth/register.js
+          node --check functions/api/auth/link-offline-minecraft.js
+
+      - name: Add website project README
+        shell: bash
+        run: |
+          cat > README.md <<'EOF'
+          # Moon Launcher Website
+
+          Отдельный репозиторий официального сайта Moon Launcher.
+
+          - `public/` — страницы сайта, оформление, аккаунт, админ-панель и каталог.
+          - `functions/` — серверный API сайта и Moon Account.
+          - `migrations/` — миграции базы данных.
+          - `site-overlay/` — исходные обновления серверных маршрутов, каталога и ассетов.
+          - Android-приложение и APK-релизы находятся в [NaLunedeveloper/Moon-Launcher](https://github.com/NaLunedeveloper/Moon-Launcher).
+
+          Веб-исходники отделены от Android-проекта. Код API в этой копии пока сохраняет прежнюю реализацию Cloudflare Pages Functions с D1/R2; перед публикацией на Layero серверные функции и хранилище нужно адаптировать к поддерживаемому Layero runtime.
+          EOF
+
+      - name: Commit imported website source
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import complete Moon Launcher website source"
+          git push origin main
