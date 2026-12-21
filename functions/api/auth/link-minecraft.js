@@ -8,7 +8,7 @@ function formatUuid(value) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const access = await requireRole(request, env, ["owner", "admin", "user"]);
+  const access = await requireRole(request, env, ["owner", "admin", "moderator", "developer", "user"]);
   if (access.error) return access.error;
   try {
     const body = await readJson(request, 7000);
