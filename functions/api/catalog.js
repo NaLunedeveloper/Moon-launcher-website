@@ -110,7 +110,7 @@ async function listItems(url, env, user) {
   const requestedLimit = Number(url.searchParams.get("limit") || 60);
   const limit = Number.isFinite(requestedLimit) ? Math.min(60, Math.max(1, Math.trunc(requestedLimit))) : 60;
   if (own && !user) return json({ error: "auth_required" }, 401);
-  if (pending && (!user || !["owner", "admin"].includes(user.role))) return json({ error: "forbidden" }, 403);
+  if (pending && (!user || !["owner", "admin", "moderator"].includes(user.role))) return json({ error: "forbidden" }, 403);
   if (own && pending) return json({ error: "invalid_filter" }, 400);
   let sql = `SELECT c.*, a.username AS author_name FROM moon_catalog_v2_items c
     JOIN accounts a ON a.id = c.owner_id WHERE `;
