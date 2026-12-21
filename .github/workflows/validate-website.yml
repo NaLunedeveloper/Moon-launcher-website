@@ -55,13 +55,14 @@ jobs:
           db.execute("CREATE TABLE accounts (id INTEGER PRIMARY KEY)")
           db.executescript(Path("migrations/0008_moon_account_staff_roles.sql").read_text())
           db.execute("INSERT INTO accounts (id) VALUES (1)")
+          db.execute("INSERT INTO accounts (id) VALUES (2)")
           db.execute(
               "INSERT INTO moon_account_staff_roles (account_id, role, assigned_at, updated_at) VALUES (1, 'moderator', 'now', 'now')"
           )
           assert db.execute("SELECT role FROM moon_account_staff_roles WHERE account_id = 1").fetchone()[0] == "moderator"
           try:
               db.execute(
-                  "INSERT INTO moon_account_staff_roles (account_id, role, assigned_at, updated_at) VALUES (1, 'owner', 'now', 'now')"
+                  "INSERT INTO moon_account_staff_roles (account_id, role, assigned_at, updated_at) VALUES (2, 'owner', 'now', 'now')"
               )
           except sqlite3.IntegrityError:
               pass
