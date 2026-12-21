@@ -27,3 +27,11 @@
 .release-history-footer{text-align:center;margin-top:24px}
 .release-history-footer a{color:#b6a8ff;font-size:10px;text-decoration:none}
 @media(max-width:760px){.release-history-list{grid-template-columns:1fr}.release-history-card-head{gap:7px}.release-history-card{padding:16px}}
+
+/* Verified Moon Account staff badges */
+.catalog-author{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px;color:#9298b7;font-size:9px;position:relative}
+.catalog-author strong{color:#d8d4ed;font-weight:700}
+.catalog-role-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid rgba(169,145,255,.55);border-radius:999px;background:rgba(112,82,190,.18);color:#e5dcff;font:800 8px/1.2 inherit;letter-spacing:.5px;cursor:pointer}
+.catalog-role-badge span{color:#9df0cb;font-size:11px}
+.catalog-role-details{flex-basis:100%;padding:7px 9px;border-left:2px solid #a48aff;color:#bcb5d3;font-size:9px;line-height:1.6}
+.catalog-role-details.hidden{display:none!important}
