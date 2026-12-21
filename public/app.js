@@ -178,14 +178,38 @@ function renderReleaseHistory(releases) {
 }
 
 async function fetchGithubReleases() {
-  const response = await fetch("https://api.github.com/repos/NaLunedeveloper/Moon-Launcher/releases?per_page=100", {
-    headers: { Accept: "application/vnd.github+json" },
-    cache: "no-store"
-  });
-  if (!response.ok) throw new Error(`GitHub Releases HTTP ${response.status}`);
-  const data = await response.json();
-  if (!Array.isArray(data)) throw new Error("GitHub Releases returned an invalid response");
-  return data.map(normalizeGithubRelease).filter(Boolean);
+  const allReleases = [];
+  const seen = new Set();
+  let page = 1;
+
+  // Fetch every page, not just the first 100 releases. This keeps older
+  // Alpha builds visible in the website archive as the project grows.
+  while (true) {
+    const url = new URL("https://api.github.com/repos/NaLunedeveloper/Moon-Launcher/releases");
+    url.searchParams.set("per_page", "100");
+    url.searchParams.set("page", String(page));
+
+    const response = await fetch(url, {
+      headers: { Accept: "application/vnd.github+json" },
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error(`GitHub Releases HTTP ${response.status} (page ${page})`);
+
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error("GitHub Releases returned an invalid response");
+
+    for (const release of data) {
+      const identity = release.id ?? release.tag_name;
+      if (identity == null || seen.has(identity)) continue;
+      seen.add(identity);
+      allReleases.push(release);
+    }
+
+    if (data.length < 100) break;
+    page += 1;
+  }
+
+  return allReleases.map(normalizeGithubRelease).filter(Boolean);
 }
 
 async function loadRelease() {
