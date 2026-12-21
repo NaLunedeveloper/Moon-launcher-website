@@ -103,7 +103,7 @@ async function loadCatalog() {
         <h3>${escapeHtml(item.title)}</h3>
         <p>${escapeHtml(item.description || "Описание скоро появится.")}</p>
         <div class="catalog-meta">${tags || "<span>Minecraft</span>"}</div>
-        ${author ? `<div class="catalog-author">Автор: <strong>${escapeHtml(author)}</strong> ${badge}</div>` : ""}
+        ${author ? `<div class="catalog-author">Автор: <a class="catalog-author-link" href="/account/?user=${encodeURIComponent(author)}"><strong>${escapeHtml(author)}</strong></a> ${badge}</div>` : ""}
         ${download ? `<a class="catalog-link" href="${escapeHtml(download)}" target="_blank" rel="noopener noreferrer">Открыть материал ↗</a>` : ""}
       </article>`;
     }).join("");
