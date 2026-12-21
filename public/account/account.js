@@ -88,12 +88,28 @@ function renderProfile(user) {
     ? minecraftLines.join(" · ")
     : "Minecraft: не привязан (можно привязать офлайн-профиль или Microsoft отдельно)";
   $("#profileSince").textContent = user.created_at ? `Регистрация: ${new Date(user.created_at).toLocaleDateString("ru-RU")}` : "";
-  $("#adminLink").classList.toggle("hidden", !user.permissions?.admin_console);
-  setStatus("Сеанс активен.");
+  const publicMode = Boolean(user.public_profile);
+  $("#profileMinecraft").classList.toggle("hidden", publicMode);
+  $("#adminLink").classList.toggle("hidden", publicMode || !user.permissions?.admin_console);
+  $("#logoutButton").classList.toggle("hidden", publicMode);
+  setStatus(publicMode ? "Публичный профиль Moon Account." : "Сеанс активен.");
 }
 
 async function loadProfile() {
   try {
+    const viewedUsername = new URLSearchParams(window.location.search).get("user");
+    if (viewedUsername) {
+      const publicResponse = await fetch("/api/profile/" + encodeURIComponent(viewedUsername), {
+        headers: { Accept: "application/json" },
+        credentials: "same-origin"
+      });
+      const publicData = await publicResponse.json().catch(() => ({}));
+      if (!publicResponse.ok || !publicData.profile) {
+        throw new Error(publicData.message || "Публичный профиль Moon Account не найден.");
+      }
+      renderProfile(publicData.profile);
+      return;
+    }
     const response = await fetch("/api/auth/me", { headers: headers(), credentials: "same-origin" });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.authenticated || !data.user) throw new Error("Войди или зарегистрируй Moon Account.");
