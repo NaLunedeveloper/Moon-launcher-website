@@ -76,15 +76,32 @@ export async function getSessionUser(request, env) {
   if (!token || token.length > 256) return null;
   const tokenHash = await sha256(token);
   const now = new Date().toISOString();
-  const row = await env.DB.prepare(
-    `SELECT a.id, a.username, a.role, a.minecraft_username, a.minecraft_uuid, a.offline_minecraft_username,
-            a.is_banned, a.ban_reason, a.created_at, a.last_login_at,
-            s.expires_at
-       FROM sessions s
-       JOIN accounts a ON a.id = s.account_id
-      WHERE s.token_hash = ? AND s.expires_at > ?
-      LIMIT 1`
-  ).bind(tokenHash, now).first();
+  let row;
+  try {
+    row = await env.DB.prepare(
+      `SELECT a.id, a.username, a.role AS account_role,
+              CASE WHEN a.role IN ('owner', 'admin') THEN a.role ELSE COALESCE(sr.role, 'user') END AS role,
+              sr.role AS staff_role,
+              a.minecraft_username, a.minecraft_uuid, a.offline_minecraft_username,
+              a.is_banned, a.ban_reason, a.created_at, a.last_login_at,
+              s.expires_at
+         FROM sessions s
+         JOIN accounts a ON a.id = s.account_id
+         LEFT JOIN moon_account_staff_roles sr ON sr.account_id = a.id
+        WHERE s.token_hash = ? AND s.expires_at > ?
+        LIMIT 1`
+    ).bind(tokenHash, now).first();
+  } catch {
+    // Keep existing accounts working before the optional staff-role migration is applied.
+    row = await env.DB.prepare(
+      `SELECT a.id, a.username, a.role, a.role AS account_role,
+              a.minecraft_username, a.minecraft_uuid, a.offline_minecraft_username,
+              a.is_banned, a.ban_reason, a.created_at, a.last_login_at,
+              s.expires_at
+         FROM sessions s JOIN accounts a ON a.id = s.account_id
+        WHERE s.token_hash = ? AND s.expires_at > ? LIMIT 1`
+    ).bind(tokenHash, now).first();
+  }
   if (!row || row.is_banned) return null;
   return row;
 }
@@ -109,12 +126,42 @@ export function sameOrigin(request) {
 
 export function safeAccount(row) {
   if (!row) return null;
-  const roleLabels = { owner: "Создатель", admin: "Администратор", user: "Пользователь" };
+  const role = row.role === "user" && ["moderator", "developer"].includes(row.staff_role)
+    ? row.staff_role
+    : (row.role || "user");
+  const roles = {
+    owner: {
+      label: "Владелец проекта", badge: "OWNER",
+      description: "Владелец Moon Launcher. Полный доступ к консоли, панели, аккаунтам, ролям, каталогу и настройкам проекта."
+    },
+    admin: {
+      label: "Администратор", badge: "ADMIN",
+      description: "Официальный администратор Moon Launcher. Может управлять сайтом, публикациями и аккаунтами. Не может передать или снять роль владельца."
+    },
+    moderator: {
+      label: "Модератор", badge: "MOD",
+      description: "Официальный модератор Moon Catalog. Может просматривать очередь и одобрять или отклонять пользовательские публикации. Не управляет аккаунтами и ролями."
+    },
+    developer: {
+      label: "Разработчик", badge: "DEV",
+      description: "Официальный разработчик Moon Launcher. Роль подтверждает участие в разработке, но сама по себе не открывает административную консоль."
+    },
+    user: {
+      label: "Пользователь", badge: "USER",
+      description: "Обычный профиль Moon Account. Может пользоваться лаунчером и отправлять материалы в Moon Catalog, но не имеет доступа к административной консоли."
+    }
+  };
+  const meta = roles[role] || roles.user;
+  const isOfficial = role !== "user";
   return {
     id: row.id,
     username: row.username,
-    role: row.role,
-    role_label: roleLabels[row.role] || "Пользователь",
+    role,
+    role_label: meta.label,
+    role_badge_label: meta.badge,
+    role_description: meta.description,
+    verification_badge: isOfficial,
+    verified: isOfficial,
     minecraft_username: row.minecraft_username || "",
     offline_minecraft_username: row.offline_minecraft_username || "",
     minecraft_uuid: row.minecraft_uuid || "",
@@ -130,9 +177,12 @@ export function safeAccount(row) {
     created_at: row.created_at,
     last_login_at: row.last_login_at || null,
     permissions: {
-      admin_console: row.role === "owner" || row.role === "admin",
-      manage_roles: row.role === "owner",
-      manage_site: row.role === "owner" || row.role === "admin"
+      admin_console: ["owner", "admin", "moderator"].includes(role),
+      manage_roles: role === "owner",
+      manage_site: role === "owner" || role === "admin",
+      manage_users: role === "owner" || role === "admin",
+      moderate_catalog: ["owner", "admin", "moderator"].includes(role),
+      developer_tools: ["owner", "admin", "developer"].includes(role)
     }
   };
 }
