@@ -4,3 +4,26 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 .announcement-banner{border-block:1px solid rgba(164,139,255,.25);background:linear-gradient(90deg,rgba(49,39,96,.82),rgba(17,25,54,.9));padding:15px 0;color:#eae5ff}.announcement-banner .page-wrap{display:flex;align-items:center;gap:18px}.announcement-banner span{flex:0 0 auto;color:#a99aff;font-size:9px;font-weight:850;letter-spacing:1.6px}.announcement-banner strong{font-size:12px;line-height:1.6;font-weight:650}.announcement-banner.hidden{display:none!important}
+
+/* Automatic GitHub APK / Alpha release archive */
+.release-history-section{padding-bottom:90px}
+.release-history-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.release-history-card{min-width:0;padding:20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#171a36e8,#0d1124ed);box-shadow:0 12px 35px #0002}
+.release-history-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.release-history-tag{font-size:9px;font-weight:850;letter-spacing:1.4px;color:#c5b7ff}
+.release-history-card h3{margin:7px 0 0;font-size:14px;line-height:1.5}
+.release-history-side{display:grid;justify-items:end;gap:7px;flex:none}
+.release-history-side time{font-size:9px;color:var(--muted)}
+.release-badge{padding:5px 7px;border-radius:5px;font-size:8px;font-weight:850;letter-spacing:1px}
+.release-badge.alpha{background:#a78bfa1b;color:#c4b5fd;border:1px solid #a78bfa44}
+.release-badge.stable{background:#6ee7b71a;color:#86efac;border:1px solid #6ee7b744}
+.release-history-card>p{margin:14px 0;color:var(--muted);font-size:10px;line-height:1.8;white-space:pre-line}
+.release-assets{display:grid;gap:7px}
+.release-asset-link{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid #a998ff2e;border-radius:8px;background:#a998ff09;color:#e9e5ff;text-decoration:none;font-size:9px}
+.release-asset-link>span:first-child{color:#b8a7ff;font-size:16px}
+.release-asset-link>span:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
+.release-asset-link b{flex:none;color:#a6abc5;font-size:8px}
+.release-notes-link{display:inline-block;margin-top:12px;color:#a99bff;font-size:9px;text-decoration:none}
+.release-history-footer{text-align:center;margin-top:24px}
+.release-history-footer a{color:#b6a8ff;font-size:10px;text-decoration:none}
+@media(max-width:760px){.release-history-list{grid-template-columns:1fr}.release-history-card-head{gap:7px}.release-history-card{padding:16px}}
