@@ -1,0 +1,33 @@
+name: Validate Moon Launcher Website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check required website files
+        run: npm run build
+      - name: Check server JavaScript syntax
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          node --check functions/api/catalog.js
+          node --check "functions/api/catalog/[[path]].js"
+          node --check "functions/api/yggdrasil/[[path]].js"
+          node --check functions/api/auth/register.js
+          node --check functions/api/auth/link-minecraft.js
+          node --check functions/api/auth/link-offline-minecraft.js
+          node --check functions/api/admin/console.js
