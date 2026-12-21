@@ -97,6 +97,13 @@ function publicItem(row) {
       owner: "Владелец проекта", admin: "Администратор",
       moderator: "Модератор", developer: "Разработчик", user: "Пользователь"
     })[row.author_role] || "Пользователь",
+    author_role_description: ({
+      owner: "Владелец Moon Launcher с полными правами проекта.",
+      admin: "Официальный администратор Moon Launcher.",
+      moderator: "Официальный модератор Moon Catalog.",
+      developer: "Официальный разработчик Moon Launcher.",
+      user: "Обычный пользователь Moon Account."
+    })[row.author_role] || "Обычный пользователь Moon Account.",
     author_badge: row.author_role && row.author_role !== "user"
       ? ({ owner: "OWNER", admin: "ADMIN", moderator: "MOD", developer: "DEV" })[row.author_role]
       : "",
