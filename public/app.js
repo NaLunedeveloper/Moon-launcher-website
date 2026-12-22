@@ -137,27 +137,31 @@ async function loadAnnouncements() {
 }
 
 function normalizeGithubRelease(release) {
-  const apkAssets = (Array.isArray(release.assets) ? release.assets : [])
-    .filter((asset) => String(asset.name || "").toLowerCase().endsWith(".apk") && safeUrl(asset.browser_download_url));
-  if (!apkAssets.length) return null;
+  const assets = (Array.isArray(release.assets) ? release.assets : [])
+    .filter((asset) => safeUrl(asset.browser_download_url));
+  const apkAssets = assets.filter((asset) => String(asset.name || "").toLowerCase().endsWith(".apk"));
   const preferred = apkAssets.find((asset) => /arm64-v8a/i.test(asset.name))
     || apkAssets.find((asset) => /universal/i.test(asset.name))
-    || apkAssets[0];
+    || apkAssets[0]
+    || null;
   return {
+    id: release.id,
     version: release.tag_name || release.name || "Unknown",
     title: release.name || release.tag_name || "Moon Launcher",
     notes: release.body || "",
     published_at: release.published_at || release.created_at,
     prerelease: Boolean(release.prerelease),
+    draft: Boolean(release.draft),
     html_url: safeUrl(release.html_url),
-    assets: apkAssets,
+    assets,
+    apk_assets: apkAssets,
     primary_asset: preferred
   };
 }
 
 function formatBytes(bytes) {
   const value = Number(bytes);
-  if (!Number.isFinite(value) || value <= 0) return "APK";
+  if (!Number.isFinite(value) || value <= 0) return "Файл";
   return value >= 1024 * 1024
     ? `${(value / (1024 * 1024)).toFixed(1)} МБ`
     : `${Math.round(value / 1024)} КБ`;
@@ -167,7 +171,7 @@ function renderReleaseHistory(releases) {
   const target = $("#releaseHistoryList");
   if (!target) return;
   if (!releases.length) {
-    showEmpty(target, "APK ещё не опубликованы", "Когда GitHub Release будет содержать APK-файл, он автоматически появится здесь.");
+    showEmpty(target, "Выпусков пока нет", "Опубликованные GitHub Releases Moon Launcher автоматически появятся здесь.");
     return;
   }
   target.innerHTML = releases.map((release) => {
@@ -179,7 +183,8 @@ function renderReleaseHistory(releases) {
     const files = release.assets.map((asset) => {
       const url = safeUrl(asset.browser_download_url);
       if (!url) return "";
-      return `<a class="release-asset-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><span>↓</span><span>${escapeHtml(asset.name)}</span><b>${escapeHtml(formatBytes(asset.size))}</b></a>`;
+      const apk = String(asset.name || "").toLowerCase().endsWith(".apk");
+      return `<a class="release-asset-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><span>${apk ? "↓" : "↗"}</span><span>${escapeHtml(asset.name)}</span><b>${escapeHtml(formatBytes(asset.size))}</b></a>`;
     }).join("");
     const notes = String(release.notes || "").trim();
     const shortNotes = notes.length > 420 ? notes.slice(0, 420) + "…" : notes;
@@ -188,46 +193,56 @@ function renderReleaseHistory(releases) {
         <div><span class="release-history-tag">${tag}</span><h3>${escapeHtml(release.title)}</h3></div>
         <div class="release-history-side">${badge}<time>${date}</time></div>
       </div>
-      ${shortNotes ? `<p>${escapeHtml(shortNotes)}</p>` : '<p>Обновление Moon Launcher для Android.</p>'}
-      <div class="release-assets">${files}</div>
-      ${release.html_url ? `<a class="release-notes-link" href="${escapeHtml(release.html_url)}" target="_blank" rel="noopener noreferrer">Полные заметки выпуска ↗</a>` : ""}
+      ${shortNotes ? `<p>${escapeHtml(shortNotes)}</p>` : '<p>Обновление Moon Launcher.</p>'}
+      <div class="release-assets">${files || '<span class="release-no-assets">Файлы к этому выпуску не приложены.</span>'}</div>
+      ${release.html_url ? `<a class="release-notes-link" href="${escapeHtml(release.html_url)}" target="_blank" rel="noopener noreferrer">Открыть выпуск на GitHub ↗</a>` : ""}
     </article>`;
   }).join("");
 }
 
-async function fetchGithubReleases() {
+async function fetchGithubReleasesDirect() {
   const allReleases = [];
   const seen = new Set();
   let page = 1;
-
-  // Fetch every page, not just the first 100 releases. This keeps older
-  // Alpha builds visible in the website archive as the project grows.
   while (true) {
     const url = new URL("https://api.github.com/repos/NaLunedeveloper/Moon-Launcher/releases");
     url.searchParams.set("per_page", "100");
     url.searchParams.set("page", String(page));
-
     const response = await fetch(url, {
       headers: { Accept: "application/vnd.github+json" },
       cache: "no-store"
     });
     if (!response.ok) throw new Error(`GitHub Releases HTTP ${response.status} (page ${page})`);
-
     const data = await response.json();
     if (!Array.isArray(data)) throw new Error("GitHub Releases returned an invalid response");
-
     for (const release of data) {
       const identity = release.id ?? release.tag_name;
       if (identity == null || seen.has(identity)) continue;
       seen.add(identity);
       allReleases.push(release);
     }
-
     if (data.length < 100) break;
     page += 1;
   }
+  return allReleases;
+}
 
-  return allReleases.map(normalizeGithubRelease).filter(Boolean);
+async function fetchGithubReleases() {
+  // The Layero server performs complete, paginated GitHub sync and caches the result.
+  try {
+    const response = await fetch("/api/github/releases", {
+      headers: { Accept: "application/json" },
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !Array.isArray(data.releases)) {
+      throw new Error(data.message || `Moon GitHub Releases API HTTP ${response.status}`);
+    }
+    return data.releases.map(normalizeGithubRelease);
+  } catch (layeroError) {
+    // Keep a direct public GitHub fallback if the Layero proxy is temporarily unavailable.
+    return (await fetchGithubReleasesDirect()).map(normalizeGithubRelease);
+  }
 }
 
 async function loadRelease() {
@@ -239,10 +254,8 @@ async function loadRelease() {
   try {
     let releases;
     try {
-      // GitHub is the source of truth. This works on static hosting without D1 or Pages Functions.
       releases = await fetchGithubReleases();
     } catch (githubError) {
-      // Keep compatibility with the older Cloudflare/D1 API when GitHub is unreachable.
       const legacy = await getJson("/releases");
       const items = Array.isArray(legacy.items) ? legacy.items : [];
       releases = items.filter((item) => safeUrl(item.file_url)).map((item) => ({
@@ -267,11 +280,16 @@ async function loadRelease() {
     }
 
     releases.sort((a, b) => new Date(b.published_at || 0) - new Date(a.published_at || 0));
-    const latest = releases[0];
     renderReleaseHistory(releases);
-
-    if (!latest || !safeUrl(latest.primary_asset?.browser_download_url)) {
-      status.textContent = "Публичный APK ещё не опубликован";
+    // The top download card always selects the newest release that actually contains an APK.
+    const latest = releases.find((release) => safeUrl(release.primary_asset?.browser_download_url));
+    if (!latest) {
+      status.textContent = `Найдено выпусков: ${releases.length} · APK пока не приложен`;
+      version.textContent = "Moon Launcher";
+      notes.textContent = "Все опубликованные версии GitHub отображаются ниже. Ссылка на установку появится, когда к выпуску будет приложен APK.";
+      button.classList.add("disabled");
+      button.setAttribute("aria-disabled", "true");
+      button.removeAttribute("href");
       return;
     }
     const selected = latest.primary_asset;
