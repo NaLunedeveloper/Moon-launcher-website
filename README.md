@@ -17,7 +17,7 @@ Required:
 2. Layero then injects `LAYERO_DATABASE_URL` into the running application.
 3. Connect the GitHub repository `NaLunedeveloper/Moon-launcher-website` (branch `main`) to Layero. Each push triggers a deployment.
 4. The first server start creates missing Moon Account, sessions, catalog, news, release and Yggdrasil tables with `CREATE TABLE IF NOT EXISTS`. Existing rows and tables are not dropped.
-5. Check `https://moon-launcher-website.layero.app/api/health`. It must report `database: "connected"`.
+5. Check `https://moon-launcher-website-main.layero.app/api/health`. It must report `database: "connected"`.
 
 The server starts even if the database has not yet been connected, so the static site remains available. In that case the health route reports `database: "not_configured"` and account APIs return a service-unavailable response. Do not expect login to work until the Layero PostgreSQL database is connected.
 
