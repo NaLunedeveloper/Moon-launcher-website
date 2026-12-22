@@ -29,23 +29,23 @@ if (!process.env.LAYERO_DATABASE_URL && !process.env.DATABASE_URL) {
 }
 
 const ROUTES = new Map([
-  ["/api/health", "../functions/api/health.js"],
-  ["/api/news", "../functions/api/news.js"],
-  ["/api/releases", "../functions/api/releases.js"],
-  ["/api/versions", "../functions/api/versions.js"],
-  ["/api/announcements", "../functions/api/announcements.js"],
-  ["/api/catalog", "../functions/api/catalog.js"],
-  ["/api/admin/news", "../functions/api/admin/news.js"],
-  ["/api/admin/catalog", "../functions/api/admin/catalog.js"],
-  ["/api/admin/releases", "../functions/api/admin/releases.js"],
-  ["/api/admin/versions", "../functions/api/admin/versions.js"],
-  ["/api/admin/console", "../functions/api/admin/console.js"],
-  ["/api/auth/login", "../functions/api/auth/login.js"],
-  ["/api/auth/register", "../functions/api/auth/register.js"],
-  ["/api/auth/logout", "../functions/api/auth/logout.js"],
-  ["/api/auth/me", "../functions/api/auth/me.js"],
-  ["/api/auth/link-minecraft", "../functions/api/auth/link-minecraft.js"],
-  ["/api/auth/link-offline-minecraft", "../functions/api/auth/link-offline-minecraft.js"]
+  ["/api/health", "functions/api/health.js"],
+  ["/api/news", "functions/api/news.js"],
+  ["/api/releases", "functions/api/releases.js"],
+  ["/api/versions", "functions/api/versions.js"],
+  ["/api/announcements", "functions/api/announcements.js"],
+  ["/api/catalog", "functions/api/catalog.js"],
+  ["/api/admin/news", "functions/api/admin/news.js"],
+  ["/api/admin/catalog", "functions/api/admin/catalog.js"],
+  ["/api/admin/releases", "functions/api/admin/releases.js"],
+  ["/api/admin/versions", "functions/api/admin/versions.js"],
+  ["/api/admin/console", "functions/api/admin/console.js"],
+  ["/api/auth/login", "functions/api/auth/login.js"],
+  ["/api/auth/register", "functions/api/auth/register.js"],
+  ["/api/auth/logout", "functions/api/auth/logout.js"],
+  ["/api/auth/me", "functions/api/auth/me.js"],
+  ["/api/auth/link-minecraft", "functions/api/auth/link-minecraft.js"],
+  ["/api/auth/link-offline-minecraft", "functions/api/auth/link-offline-minecraft.js"]
 ]);
 
 const middlewareUrl = pathToFileURL(resolve(ROOT, "functions/_middleware.js"));
@@ -64,10 +64,10 @@ function json(data, status = 200) {
 
 function resolveApiModule(pathname) {
   if (ROUTES.has(pathname)) return ROUTES.get(pathname);
-  if (pathname.startsWith("/api/catalog/")) return "../functions/api/catalog/[[path]].js";
-  if (pathname.startsWith("/api/profile/")) return "../functions/api/profile/[[path]].js";
+  if (pathname.startsWith("/api/catalog/")) return "functions/api/catalog/[[path]].js";
+  if (pathname.startsWith("/api/profile/")) return "functions/api/profile/[[path]].js";
   if (pathname === "/api/yggdrasil" || pathname.startsWith("/api/yggdrasil/")) {
-    return "../functions/api/yggdrasil/[[path]].js";
+    return "functions/api/yggdrasil/[[path]].js";
   }
   return null;
 }
