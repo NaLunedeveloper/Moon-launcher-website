@@ -4,6 +4,7 @@ import { extname, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Readable } from "node:stream";
 import { connectLayeroDatabase } from "./db.js";
+import { createPostgresCatalogStorage } from "./catalog-storage.js";
 
 const ROOT = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const PUBLIC_ROOT = resolve(ROOT, "public");
@@ -17,7 +18,7 @@ const { db, error: databaseError } = await connectLayeroDatabase(
 const env = {
   ...process.env,
   DB: db,
-  CATALOG_FILES: undefined
+  CATALOG_FILES: createPostgresCatalogStorage(db)
 };
 
 if (!process.env.LAYERO_DATABASE_URL && !process.env.DATABASE_URL) {
