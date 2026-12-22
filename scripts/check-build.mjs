@@ -3,11 +3,11 @@ import { join } from "node:path";
 
 const root = new URL("../", import.meta.url).pathname;
 const required = [
-  "layero.json", "package.json", "server/index.js", "server/db.js", "server/schema.sql",
+  "layero.json", "package.json", "server/index.js", "server/db.js", "server/schema.sql", "server/github-releases.js",
   "public/index.html", "public/styles.css", "public/app.js",
   "public/assets/moon-logo.webp", "public/assets/moon-space-background.webp",
   "public/admin/index.html", "public/admin/admin.js",
-  "public/account/index.html", "public/account/account.js",
+  "public/account/index.html", "public/account/account.js", "public/account/account.css",
   "functions/_middleware.js", "functions/_utils.js", "functions/_auth.js",
   "functions/api/health.js", "functions/api/news.js", "functions/api/catalog.js",
   "functions/api/catalog/[[path]].js", "functions/api/profile/[[path]].js",
