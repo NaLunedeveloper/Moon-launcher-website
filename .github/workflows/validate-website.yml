@@ -56,14 +56,15 @@ jobs:
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           ready=0
           for _ in $(seq 1 25); do
-            if curl -fsS http://127.0.0.1:3001/api/health -o /tmp/moon-health.json; then
+            code=$(curl -sS -o /tmp/moon-health.json -w '%{http_code}' http://127.0.0.1:3001/api/health || true)
+            if [ "$code" = "503" ]; then
               ready=1
               break
             fi
             sleep 1
           done
           test "$ready" -eq 1
-          node -e "const h=require('/tmp/moon-health.json'); if(h.database!=='not_configured') process.exit(1);"
+          node -e "const h=require('/tmp/moon-health.json'); if(h.ok!==false || h.database!=='not_configured') process.exit(1);"
           curl -fsS http://127.0.0.1:3001/account/ >/dev/null
           code=$(curl -sS -o /tmp/moon-login.json -w '%{http_code}' -X POST http://127.0.0.1:3001/api/auth/login -H 'Content-Type: application/json' --data '{}')
           test "$code" = "503"
