@@ -34,6 +34,7 @@ const ROUTES = new Map([
   ["/api/releases", "functions/api/releases.js"],
   ["/api/versions", "functions/api/versions.js"],
   ["/api/announcements", "functions/api/announcements.js"],
+  ["/api/github/releases", "server/github-releases.js"],
   ["/api/catalog", "functions/api/catalog.js"],
   ["/api/admin/news", "functions/api/admin/news.js"],
   ["/api/admin/catalog", "functions/api/admin/catalog.js"],
