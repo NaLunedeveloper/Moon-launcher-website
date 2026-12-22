@@ -113,20 +113,39 @@ async function loadProfile() {
       });
       const publicData = await publicResponse.json().catch(() => ({}));
       if (!publicResponse.ok || !publicData.profile) {
-        throw new Error(publicData.message || "Публичный профиль Moon Account не найден.");
+        throw new Error(publicData.message || `Не удалось загрузить публичный профиль (HTTP ${publicResponse.status}).`);
       }
       renderProfile(publicData.profile);
       return;
     }
     const response = await fetch("/api/auth/me", { headers: headers(), credentials: "same-origin" });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.authenticated || !data.user) throw new Error("Войди или зарегистрируй Moon Account.");
+    if (response.status === 401) {
+      clearToken();
+      const expired = new Error("Сеанс Moon Account истёк. Войди снова.");
+      expired.sessionExpired = true;
+      throw expired;
+    }
+    if (!response.ok) {
+      throw new Error(data.message || `Сервер Moon Account недоступен (HTTP ${response.status}). Сохранённый вход не удалён.`);
+    }
+    if (!data.authenticated || !data.user) {
+      const expired = new Error("Сеанс Moon Account не найден. Войди снова.");
+      expired.sessionExpired = true;
+      throw expired;
+    }
     renderProfile(data.user);
   } catch (error) {
-    clearToken();
-    $("#accountForms").classList.remove("hidden");
+    if (error.sessionExpired) clearToken();
+    const hasSavedSession = Boolean(token());
+    $("#accountForms").classList.toggle("hidden", hasSavedSession);
     $("#accountProfile").classList.add("hidden");
-    setStatus(error.message || "Сеанс не найден.");
+    setStatus(
+      error.message || (hasSavedSession
+        ? "Не удалось связаться с сервером. Сохранённая сессия оставлена."
+        : "Сеанс не найден."),
+      true
+    );
   }
 }
 
