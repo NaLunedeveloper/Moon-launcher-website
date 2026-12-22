@@ -18,8 +18,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check required website files
-        run: npm run build
+      - name: Install Node dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check required website and Layero server files
+        run: npm run check
+      - name: Test SQLite-to-PostgreSQL compatibility used by legacy route handlers
+        run: node scripts/check-layero-sql.mjs
       - name: Check public website JavaScript syntax
         shell: bash
         run: |
@@ -27,6 +31,8 @@ jobs:
           node --check public/app.js
           node --check public/account/account.js
           node --check public/admin/admin.js
+          node --check server/index.js
+          node --check server/db.js
       - name: Check server JavaScript syntax
         shell: bash
         run: |
@@ -41,6 +47,27 @@ jobs:
           node --check functions/api/auth/link-minecraft.js
           node --check functions/api/auth/link-offline-minecraft.js
           node --check functions/api/admin/console.js
+      - name: Smoke-test Layero Node server without a database
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          PORT=3001 npm start > /tmp/moon-layero.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          ready=0
+          for _ in $(seq 1 25); do
+            if curl -fsS http://127.0.0.1:3001/api/health -o /tmp/moon-health.json; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          node -e "const h=require('/tmp/moon-health.json'); if(h.database!=='not_configured') process.exit(1);"
+          curl -fsS http://127.0.0.1:3001/account/ >/dev/null
+          code=$(curl -sS -o /tmp/moon-login.json -w '%{http_code}' -X POST http://127.0.0.1:3001/api/auth/login -H 'Content-Type: application/json' --data '{}')
+          test "$code" = "503"
+          echo "Layero static serving, API routing and database-not-configured response passed."
       - name: Test Moon Account role permissions and verification badges
         run: node scripts/check-roles.mjs
       - name: Validate staff roles D1 migration
