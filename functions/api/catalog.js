@@ -15,7 +15,9 @@ const PUBLIC_CATEGORIES = {
   mod: "mods", modpack: "modpacks", layout: "layouts", skin: "skins",
   customization: "customization", other: "other"
 };
-const MAX_FILE_BYTES = 100 * 1024 * 1024;
+const MAX_FILE_BYTES = 40 * 1024 * 1024;
+const MAX_SCREENSHOT_BYTES = 4 * 1024 * 1024;
+const MAX_CATALOG_STORAGE_BYTES = 300 * 1024 * 1024;
 const MAX_JSON_BYTES = 1024 * 1024;
 const SAFE_EXTENSIONS = {
   build: new Set(["zip", "mrpack"]),
@@ -110,7 +112,8 @@ function publicItem(row) {
     author_verified: Boolean(row.author_role && row.author_role !== "user"),
     status: row.status,
     external_link: Boolean(row.external_url),
-    download_url: "/api/catalog/" + row.id + "/download"
+    download_url: "/api/catalog/" + row.id + "/download",
+    screenshot_url: row.screenshot_key ? "/api/catalog/" + row.id + "/screenshot" : ""
   };
 }
 async function account(request, env) {
@@ -197,8 +200,8 @@ async function uploadItem(request, env, user) {
   }
 
   const length = Number(request.headers.get("Content-Length") || 0);
-  if (length && length > MAX_FILE_BYTES + 32_000) {
-    return json({ error: "file_too_large", message: "Максимальный размер файла — 100 МБ." }, 413);
+  if (length && length > MAX_FILE_BYTES + MAX_SCREENSHOT_BYTES + 64_000) {
+    return json({ error: "file_too_large", message: "Размер публикации слишком большой. Файл — до 40 МБ, скриншот — до 4 МБ." }, 413);
   }
 
   let form;
@@ -207,6 +210,8 @@ async function uploadItem(request, env, user) {
 
   const fileValue = form.get("file");
   const file = fileValue instanceof File && fileValue.size > 0 ? fileValue : null;
+  const screenshotValue = form.get("screenshot");
+  const screenshot = screenshotValue instanceof File && screenshotValue.size > 0 ? screenshotValue : null;
   const externalUrl = safeExternalUrl(form.get("download_url") || form.get("external_url"));
   if (file && externalUrl) {
     return json({ error: "choose_one_source", message: "Загрузи файл или укажи внешнюю ссылку — не оба варианта одновременно." }, 400);
@@ -214,11 +219,14 @@ async function uploadItem(request, env, user) {
   if (!file && !externalUrl) {
     return json({ error: "missing_source", message: "Выбери файл или добавь HTTPS-ссылку на проект/файл с поддерживаемой платформы." }, 400);
   }
-  if (file && !env.CATALOG_FILES) {
-    return json({ error: "catalog_storage_unavailable", message: "Прямая загрузка файлов пока недоступна: Cloudflare R2 не привязан. Сейчас можно опубликовать ссылку на Modrinth, GitHub, MediaFire или Dropbox." }, 503);
+  if ((file || screenshot) && !env.CATALOG_FILES) {
+    return json({ error: "catalog_storage_unavailable", message: "Файловое хранилище Moon Catalog пока недоступно." }, 503);
   }
   if (file && file.size > MAX_FILE_BYTES) {
-    return json({ error: "file_too_large", message: "Максимальный размер файла — 100 МБ." }, 413);
+    return json({ error: "file_too_large", message: "Максимальный размер основного файла — 40 МБ." }, 413);
+  }
+  if (screenshot && screenshot.size > MAX_SCREENSHOT_BYTES) {
+    return json({ error: "screenshot_too_large", message: "Скриншот должен быть не больше 4 МБ." }, 413);
   }
 
   const itemType = normalizeType(text(form.get("type") || form.get("category"), 24));
@@ -238,6 +246,15 @@ async function uploadItem(request, env, user) {
 
   const bytes = file ? await file.arrayBuffer() : null;
   const extension = file ? ext(file.name) : "";
+  const screenshotBytes = screenshot ? await screenshot.arrayBuffer() : null;
+  const screenshotExtension = screenshot ? ext(screenshot.name) : "";
+  const screenshotMime = screenshot
+    ? (screenshot.type || ({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" })[screenshotExtension] || "")
+    : "";
+  if (screenshot && (!["png", "jpg", "jpeg", "webp"].includes(screenshotExtension) ||
+      !["image/png", "image/jpeg", "image/webp"].includes(screenshotMime))) {
+    return json({ error: "invalid_screenshot", message: "Скриншот должен быть в формате PNG, JPG или WebP." }, 415);
+  }
   if (file && !SAFE_EXTENSIONS[itemType].has(extension)) {
     return json({ error: "invalid_extension", message: "Формат файла не подходит для выбранной категории." }, 415);
   }
@@ -262,12 +279,24 @@ async function uploadItem(request, env, user) {
   const sha256 = checksum
     ? [...new Uint8Array(checksum)].map(v => v.toString(16).padStart(2, "0")).join("")
     : "";
+  const usedStorage = await env.DB.prepare(
+    "SELECT COALESCE(SUM(file_size + screenshot_size), 0) AS total FROM moon_catalog_v2_items"
+  ).first();
+  const requestedStorage = (file ? file.size : 0) + (screenshot ? screenshot.size : 0);
+  if (Number(usedStorage?.total || 0) + requestedStorage > MAX_CATALOG_STORAGE_BYTES) {
+    return json({ error: "catalog_storage_quota", message: "Свободное место Moon Catalog временно закончилось. Удали старые материалы или попробуй позже." }, 507);
+  }
+
   const id = randomId();
   const externalPath = externalUrl ? decodeURIComponent(new URL(externalUrl).pathname.split("/").pop() || "") : "";
   const filename = file
     ? cleanFileName(file.name)
     : cleanFileName(/\.[a-z0-9]{1,10}$/i.test(externalPath) ? externalPath : "external-source.url");
   const objectKey = file ? "catalog/" + id + "/" + randomId() + "-" + filename : "";
+  const screenshotFilename = screenshot ? cleanFileName(screenshot.name) : "";
+  const screenshotKey = screenshot
+    ? "catalog/" + id + "/preview/" + randomId() + "-" + screenshotFilename
+    : "";
   const now = new Date().toISOString();
 
   try {
@@ -280,15 +309,26 @@ async function uploadItem(request, env, user) {
         customMetadata: { sha256, uploadedBy: String(user.id), itemType }
       });
     }
+    if (screenshot) {
+      await env.CATALOG_FILES.put(screenshotKey, screenshotBytes, {
+        httpMetadata: {
+          contentType: screenshotMime,
+          contentDisposition: "inline; filename*=UTF-8''" + encodeURIComponent(screenshotFilename)
+        },
+        customMetadata: { uploadedBy: String(user.id), itemType, purpose: "catalog-preview" }
+      });
+    }
     await env.DB.prepare(
       "INSERT INTO moon_catalog_v2_items " +
       "(id, owner_id, title, description, item_type, version, minecraft_version, source_launcher, " +
-      "tags_json, file_name, object_key, external_url, file_size, sha256, download_count, status, created_at, updated_at) " +
-      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'approved', ?, ?)"
+      "tags_json, file_name, object_key, external_url, screenshot_key, screenshot_size, file_size, sha256, download_count, status, created_at, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'approved', ?, ?)"
     ).bind(id, user.id, title, description, itemType, version, minecraftVersion, sourceLauncher,
-      JSON.stringify(tags), filename, objectKey, externalUrl || "", file ? file.size : 0, sha256, now, now).run();
+      JSON.stringify(tags), filename, objectKey, externalUrl || "", screenshotKey,
+      screenshot ? screenshot.size : 0, file ? file.size : 0, sha256, now, now).run();
   } catch {
     if (file && objectKey) await env.CATALOG_FILES.delete(objectKey).catch(() => {});
+    if (screenshot && screenshotKey) await env.CATALOG_FILES.delete(screenshotKey).catch(() => {});
     return json({ error: "upload_failed", message: "Не удалось сохранить публикацию." }, 500);
   }
   return json({
@@ -335,6 +375,23 @@ async function downloadItem(id, env) {
     }
   });
 }
+async function downloadScreenshot(id, env) {
+  const item = await env.DB.prepare(
+    "SELECT screenshot_key FROM moon_catalog_v2_items WHERE id = ? AND status = 'approved' LIMIT 1"
+  ).bind(id).first();
+  if (!item || !item.screenshot_key) return json({ error: "not_found" }, 404);
+  if (!env.CATALOG_FILES) return json({ error: "catalog_storage_unavailable" }, 503);
+  const object = await env.CATALOG_FILES.get(item.screenshot_key);
+  if (!object) return json({ error: "file_missing" }, 404);
+  return new Response(object.body, {
+    headers: {
+      "Content-Type": object.httpMetadata?.contentType || "image/jpeg",
+      "Content-Length": String(object.size),
+      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
+}
 async function report(request, env, user, id) {
   if (!user) return json({ error: "auth_required" }, 401);
   const body = await request.json().catch(() => ({}));
@@ -372,6 +429,9 @@ export async function onRequest({ request, env }) {
     }
     if (request.method === "GET" && segments.length === 2 && segments[1] === "download") {
       return downloadItem(segments[0], env);
+    }
+    if (request.method === "GET" && segments.length === 2 && segments[1] === "screenshot") {
+      return downloadScreenshot(segments[0], env);
     }
     if (request.method === "POST" && segments.length === 2 && segments[1] === "report") {
       if (!sameOrigin(request)) return json({ error: "origin_denied" }, 403);
