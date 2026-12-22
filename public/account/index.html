@@ -2,50 +2,116 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080916">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090817">
+  <meta name="description" content="Moon Account — единый профиль Moon Launcher.">
   <title>Moon Account — Moon Launcher</title>
   <link rel="icon" href="/assets/moon-logo.webp" type="image/webp">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/account/account.css">
 </head>
-<body class="admin-body">
-  <main class="admin-shell">
-    <div class="admin-head">
-      <a class="brand" href="/"><img src="/assets/moon-logo.webp" alt="" width="42" height="42"><span class="brand-name">MOON <b>LAUNCHER</b></span></a>
-      <a class="button ghost" href="/">На сайт ↗</a>
-    </div>
+<body class="moon-account-page">
+  <main class="moon-account-shell">
+    <header class="moon-account-top">
+      <a class="brand" href="/" aria-label="На главную Moon Launcher">
+        <img src="/assets/moon-logo.webp" alt="" width="40" height="40">
+        <span class="brand-name">MOON <b>LAUNCHER</b></span>
+      </a>
+      <span class="moon-account-top-label"><i></i> ЕДИНЫЙ ПРОФИЛЬ MOON</span>
+      <a class="moon-account-home" href="/">На сайт <span>↗</span></a>
+    </header>
 
-    <section class="admin-panel" id="accountPanel">
-      <div class="eyebrow">MOON BASE / ACCOUNT</div>
-      <h1>Moon Account</h1>
-      <p>Один аккаунт для сайта и авторизованных функций Moon Launcher. Игровой вход Microsoft и Minecraft остаётся отдельным.</p>
+    <div class="moon-account-layout">
+      <aside class="moon-account-hero" aria-label="О Moon Account">
+        <div class="moon-account-orbit orbit-large"></div>
+        <div class="moon-account-orbit orbit-small"></div>
+        <div class="moon-account-moon">
+          <img src="/assets/moon-logo.webp" alt="Moon Launcher">
+        </div>
+        <div class="moon-account-hero-copy">
+          <span class="moon-account-kicker">YOUR MOON ID</span>
+          <h1>Твоя учётная запись.<br><span>Твоя вселенная.</span></h1>
+          <p>Один Moon Account для сайта, лаунчера и сообщества Moon.</p>
+        </div>
+        <div class="moon-account-points">
+          <span><i>✦</i> Один профиль для проекта</span>
+          <span><i>◇</i> Синхронизация с лаунчером</span>
+          <span><i>⌁</i> Твои материалы и публикации</span>
+        </div>
+        <span class="moon-account-hero-code">MOON BASE / IDENTITY SYSTEM</span>
+      </aside>
 
-      <div id="accountStatus" class="admin-message" role="status" aria-live="polite">Проверяем сеанс…</div>
-
-      <div id="accountForms">
-        <div class="admin-tabs" role="tablist" aria-label="Вход или регистрация">
-          <button class="active" type="button" data-mode="login">Войти</button>
-          <button type="button" data-mode="register">Регистрация</button>
+      <section class="moon-account-card" id="accountPanel" aria-labelledby="accountTitle">
+        <div class="moon-account-card-head">
+          <div class="eyebrow">MOON BASE <span>/</span> ACCOUNT</div>
+          <span class="moon-account-secure"><i></i> ЗАЩИЩЁННЫЙ ВХОД</span>
+        </div>
+        <div class="moon-account-intro">
+          <h2 id="accountTitle">Добро пожаловать.</h2>
+          <p>Войди в Moon Account или создай новый профиль. Это отдельная учётная запись проекта, не связанная с паролем Microsoft или Minecraft.</p>
         </div>
 
-        <form id="loginForm">
-          <div class="admin-field"><label for="loginUsername">Имя аккаунта</label><input id="loginUsername" name="username" autocomplete="username" maxlength="16" required></div>
-          <div class="admin-field"><label for="loginPassword">Пароль Moon Account</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required></div>
-          <button class="button primary" type="submit">Войти в Moon Account</button>
-        </form>
+        <div id="accountStatus" class="moon-account-status" role="status" aria-live="polite">
+          <span class="moon-status-dot"></span>
+          <span class="moon-status-text">Проверяем сеанс…</span>
+        </div>
 
-        <form id="registerForm" class="hidden">
-          <div class="admin-field"><label for="registerUsername">Имя аккаунта</label><input id="registerUsername" name="username" autocomplete="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required><small>3–16 символов: латинские буквы, цифры и _</small></div>
-          <div class="admin-field"><label for="registerPassword">Новый пароль</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><small>Используй новый пароль, не пароль от Microsoft или Minecraft.</small></div>
-          <div class="admin-field hidden" id="ownerCodeField"><label for="ownerCode">Код подтверждения создателя</label><input id="ownerCode" name="owner_code" type="password" autocomplete="off" maxlength="256"><small>Нужен только для первой регистрации зарезервированного аккаунта NaLune. Код хранится в секретах проекта, не в исходниках.</small></div>
-          <button class="button primary" type="submit">Создать Moon Account</button>
-        </form>
-      </div>
+        <div id="accountForms">
+          <div class="admin-tabs moon-account-tabs" role="tablist" aria-label="Вход или регистрация">
+            <button class="active" type="button" data-mode="login" role="tab" aria-selected="true">Войти</button>
+            <button type="button" data-mode="register" role="tab" aria-selected="false">Создать аккаунт</button>
+          </div>
 
-      <div id="accountProfile" class="hidden">
-        <div class="admin-panel" style="margin:18px 0 0;background:#0a0e20">
-          <div class="eyebrow">ACCOUNT PROFILE</div>
-          <div class="moon-profile-heading"><h2 id="profileName">—</h2><span id="profileBadgeSlot"></span></div>
+          <form id="loginForm" class="moon-account-form" autocomplete="on">
+            <div class="admin-field moon-account-field">
+              <label for="loginUsername">Имя аккаунта</label>
+              <input id="loginUsername" name="username" type="text" autocomplete="username"
+                     autocapitalize="none" spellcheck="false" maxlength="16" required
+                     placeholder="Например, NaLune">
+            </div>
+            <div class="admin-field moon-account-field">
+              <label for="loginPassword">Пароль Moon Account</label>
+              <input id="loginPassword" name="password" type="password" autocomplete="current-password"
+                     maxlength="128" required placeholder="Введи пароль">
+            </div>
+            <button class="button primary moon-account-submit" type="submit">
+              Войти в Moon Account <span>→</span>
+            </button>
+          </form>
+
+          <form id="registerForm" class="moon-account-form hidden" autocomplete="on">
+            <div class="admin-field moon-account-field">
+              <label for="registerUsername">Имя аккаунта</label>
+              <input id="registerUsername" name="username" type="text" autocomplete="username"
+                     autocapitalize="none" spellcheck="false" minlength="3" maxlength="16"
+                     pattern="[A-Za-z0-9_]{3,16}" required placeholder="3–16 символов">
+              <small>Латинские буквы, цифры и знак подчёркивания.</small>
+            </div>
+            <div class="admin-field moon-account-field">
+              <label for="registerPassword">Новый пароль</label>
+              <input id="registerPassword" name="password" type="password" autocomplete="new-password"
+                     minlength="10" maxlength="128" required placeholder="Не менее 10 символов">
+              <small>Не используй пароль от Microsoft или Minecraft.</small>
+            </div>
+            <div class="admin-field moon-account-field hidden" id="ownerCodeField">
+              <label for="ownerCode">Код подтверждения создателя</label>
+              <input id="ownerCode" name="owner_code" type="password" autocomplete="off" maxlength="256">
+              <small>Нужен только для первой регистрации зарезервированного имени NaLune.</small>
+            </div>
+            <button class="button primary moon-account-submit" type="submit">
+              Создать Moon Account <span>→</span>
+            </button>
+          </form>
+        </div>
+
+        <div id="accountProfile" class="moon-account-profile hidden">
+          <div class="moon-account-profile-top">
+            <span class="moon-account-profile-icon">✦</span>
+            <div>
+              <span class="moon-account-kicker">MOON ID ACTIVE</span>
+              <div class="moon-profile-heading"><h2 id="profileName">—</h2><span id="profileBadgeSlot"></span></div>
+            </div>
+          </div>
           <p id="profileRole">—</p>
           <section id="roleDetails" class="moon-role-details hidden" aria-live="polite">
             <strong id="roleDetailsTitle">Статус Moon Account</strong>
@@ -54,26 +120,24 @@
           </section>
           <p id="profileMinecraft">Minecraft: не привязан</p>
           <p id="profileSince"></p>
+          <div class="admin-actions moon-account-profile-actions">
+            <a class="button ghost hidden" id="adminLink" href="/admin/">Панель администратора ↗</a>
+            <button class="button ghost" type="button" id="logoutButton">Выйти из аккаунта</button>
+          </div>
         </div>
-        <p class="admin-message">Привязка Minecraft выполняется в Android-лаунчере после входа в Microsoft, чтобы сервер мог проверить настоящий игровой профиль.</p>
-        <div class="admin-actions" style="margin-top:18px">
-          <a class="button ghost" id="adminLink" href="/admin/">Панель администратора ↗</a>
-          <button class="button ghost" type="button" id="logoutButton">Выйти</button>
+
+        <div class="moon-account-card-foot">
+          <span><i>●</i> Moon Account · отдельная авторизация проекта</span>
+          <span>MOON LAUNCHER</span>
         </div>
-      </div>
-    </section>
-    <p class="admin-message">Не используй пароль от Microsoft, Mojang или электронной почты. Moon Account — отдельная учётная запись проекта.</p>
+      </section>
+    </div>
+
+    <footer class="moon-account-foot">
+      <span>Не передавай пароль другим людям.</span>
+      <span>MOON COMMUNITY <b>✦</b> 2026</span>
+    </footer>
   </main>
-  <style>
-    .moon-profile-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-    .moon-profile-heading h2{margin:0}
-    .moon-role-badge{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(181,156,255,.55);border-radius:999px;padding:6px 11px;background:linear-gradient(135deg,rgba(107,80,185,.3),rgba(40,36,82,.6));color:#e8ddff;font-weight:800;font-size:11px;letter-spacing:.08em;cursor:pointer}
-    .moon-role-badge .check{font-size:14px;color:#a6f1d0}
-    .moon-role-user{background:rgba(125,130,155,.12);border-color:rgba(160,166,190,.25);color:#c6c9d8;cursor:default}
-    .moon-role-details{margin-top:12px;padding:14px 16px;border:1px solid rgba(169,145,255,.35);border-radius:14px;background:rgba(96,72,160,.12)}
-    .moon-role-details p{margin:8px 0;color:#d4cde8}
-    .moon-role-details small{color:#aaa3c1}
-  </style>
   <script src="/account/account.js" defer></script>
 </body>
 </html>
