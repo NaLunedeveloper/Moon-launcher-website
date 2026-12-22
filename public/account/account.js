@@ -16,6 +16,31 @@ const clearToken = () => {
 };
 const headers = () => token() ? { Authorization: `Bearer ${token()}` } : {};
 
+function initViewportLayout() {
+  const update = () => {
+    const viewport = window.visualViewport;
+    const availableHeight = viewport?.height || window.innerHeight;
+    const referenceHeight = Math.max(window.screen?.height || 0, window.innerHeight);
+    const keyboardOpen = referenceHeight - availableHeight > 115;
+    document.body.classList.toggle("keyboard-open", keyboardOpen);
+  };
+  const revealFocusedField = (target) => {
+    if (!(target instanceof HTMLElement) || !target.matches("input, textarea, select")) return;
+    window.setTimeout(() => {
+      target.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" });
+    }, 140);
+    window.setTimeout(() => {
+      target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    }, 380);
+  };
+  document.addEventListener("focusin", (event) => revealFocusedField(event.target), true);
+  window.visualViewport?.addEventListener("resize", update, { passive: true });
+  window.visualViewport?.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update, { passive: true });
+  document.addEventListener("focusout", () => window.setTimeout(update, 100), true);
+  update();
+}
+
 function setMode(mode) {
   const register = mode === "register";
   $("#loginForm").classList.toggle("hidden", register);
@@ -197,4 +222,5 @@ $("#logoutButton").addEventListener("click", async () => {
   setStatus("Ты вышел из аккаунта.");
 });
 
+initViewportLayout();
 loadProfile();
