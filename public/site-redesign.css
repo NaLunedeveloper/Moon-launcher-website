@@ -326,3 +326,10 @@ body.site-redesign .site-section .button:focus-visible,body.site-redesign a:focu
 @media(prefers-reduced-motion:reduce){
   body.site-redesign *,body.site-redesign *::before,body.site-redesign *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+/* Tablet navigation control */
+.site-header .menu-toggle{
+  width:42px;height:42px;display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:5px;border:1px solid rgba(175,168,255,.2);
+  border-radius:10px;background:rgba(255,255,255,.035);cursor:pointer
+}
+.site-header .menu-toggle span{display:block;width:17px;height:1.5px;background:#e8e5ff;border-radius:4px}
