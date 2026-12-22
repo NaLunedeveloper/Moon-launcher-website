@@ -1,0 +1,147 @@
+.moon-account-page{
+  --moon-lilac:#c4a8ff;--moon-violet:#8e6bf3;--moon-cyan:#8edcff;
+  min-height:100vh;min-height:100dvh;margin:0;padding:14px 18px 10px;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(106,73,202,.22),transparent 38%),
+    radial-gradient(ellipse at 90% 82%,rgba(54,130,188,.13),transparent 34%),
+    #090817;
+}
+.moon-account-shell{width:min(1120px,100%);margin:0 auto;display:grid;gap:12px}
+.moon-account-top{height:48px;display:flex;align-items:center;gap:18px;padding:0 6px}
+.moon-account-top .brand img{width:38px;height:38px}
+.moon-account-top-label{display:flex;align-items:center;gap:8px;margin-left:auto;color:#9893b8;font-size:8px;font-weight:850;letter-spacing:2px}
+.moon-account-top-label i,.moon-account-secure i{width:6px;height:6px;border-radius:50%;background:#79e6bd;box-shadow:0 0 12px #79e6bd}
+.moon-account-home{height:34px;display:inline-flex;align-items:center;gap:9px;padding:0 13px;border:1px solid rgba(184,163,255,.22);border-radius:8px;background:#ffffff06;color:#d9d2f3;text-decoration:none;font-size:10px;font-weight:750}
+.moon-account-home span{color:var(--moon-cyan)}
+.moon-account-layout{display:grid;grid-template-columns:minmax(0,.92fr) minmax(390px,1.08fr);gap:14px;min-height:min(590px,calc(100dvh - 94px));}
+.moon-account-hero,.moon-account-card{position:relative;min-width:0;overflow:hidden;border:1px solid rgba(182,157,255,.17);border-radius:18px}
+.moon-account-hero{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,3vw,42px);isolation:isolate;background:
+  radial-gradient(circle at 54% 37%,rgba(142,104,255,.25),transparent 34%),
+  linear-gradient(145deg,#1d1740 0%,#11162d 58%,#0d1b32 100%)}
+.moon-account-hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.34;background-image:radial-gradient(#d7c8ff 1px,transparent 1px);background-size:27px 27px;mask-image:linear-gradient(180deg,#000,transparent 75%)}
+.moon-account-orbit{position:absolute;left:50%;top:38%;border:1px solid rgba(195,174,255,.23);border-radius:50%;pointer-events:none;z-index:-1}
+.orbit-large{width:min(76%,390px);aspect-ratio:1.75;transform:translate(-50%,-50%) rotate(-22deg)}
+.orbit-small{width:min(65%,330px);aspect-ratio:2.1;transform:translate(-50%,-50%) rotate(28deg);border-color:rgba(118,210,255,.23)}
+.moon-account-moon{position:absolute;top:17%;left:50%;width:clamp(104px,15vw,172px);aspect-ratio:1;transform:translateX(-50%);border-radius:30%;overflow:hidden;border:1px solid rgba(219,201,255,.35);box-shadow:0 0 70px rgba(139,109,247,.35),0 25px 60px #02030b99;rotate:-7deg}
+.moon-account-moon img{width:100%;height:100%;object-fit:cover}
+.moon-account-hero-copy{position:relative;margin-top:auto;padding-top:clamp(155px,22vh,230px)}
+.moon-account-kicker{display:block;color:#b5a5ff;font-size:8px;font-weight:900;letter-spacing:2.5px}
+.moon-account-hero h1{margin:12px 0 10px;color:#f7f3ff;font-size:clamp(25px,3.2vw,40px);line-height:1.08;letter-spacing:-1.4px}
+.moon-account-hero h1 span{background:linear-gradient(100deg,#cbb6ff,#8edcff);color:transparent;background-clip:text}
+.moon-account-hero-copy p{max-width:380px;margin:0;color:#b3b4d0;font-size:11px;line-height:1.8}
+.moon-account-points{display:grid;gap:9px;margin-top:22px}
+.moon-account-points span{display:flex;align-items:center;gap:9px;color:#c3bfdc;font-size:9px}
+.moon-account-points i{display:grid;place-items:center;width:22px;height:22px;border:1px solid rgba(178,156,255,.25);border-radius:7px;background:#ffffff07;color:#c3aaff;font-style:normal}
+.moon-account-hero-code{margin-top:24px;color:#777b9c;font-size:7px;letter-spacing:2px}
+.moon-account-card{display:flex;flex-direction:column;padding:clamp(18px,2.4vw,32px);background:linear-gradient(145deg,rgba(22,24,49,.97),rgba(12,16,34,.97));box-shadow:0 24px 70px rgba(0,0,0,.24)}
+.moon-account-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.moon-account-card-head .eyebrow{font-size:8px;letter-spacing:2px}
+.moon-account-card-head .eyebrow span{color:#626b8a;margin:0 5px}
+.moon-account-secure{display:flex;align-items:center;gap:7px;color:#8f9ab6;font-size:7px;font-weight:800;letter-spacing:1.3px}
+.moon-account-secure i{width:5px;height:5px}
+.moon-account-intro h2{margin:19px 0 6px;color:#f7f3ff;font-size:clamp(22px,2.5vw,29px);letter-spacing:-.8px}
+.moon-account-intro p{max-width:520px;margin:0;color:#9da5c2;font-size:10px;line-height:1.7}
+.moon-account-status{display:flex;align-items:center;gap:8px;min-height:31px;margin:13px 0 4px;padding:7px 10px;border:1px solid rgba(158,147,215,.15);border-radius:8px;background:rgba(255,255,255,.025);color:#9fe0c8;font-size:9px;line-height:1.45}
+.moon-status-dot{width:6px;height:6px;flex:none;border-radius:50%;background:#82e2bd;box-shadow:0 0 10px #82e2bd66}
+.moon-account-status[aria-invalid="true"]{color:#ff9bac}
+.moon-account-status[aria-invalid="true"] .moon-status-dot{background:#ff839b;box-shadow:0 0 10px #ff839b66}
+.moon-account-tabs{gap:7px;margin:9px 0 10px}
+.moon-account-tabs button{flex:1;min-height:36px;border-radius:8px;border-color:rgba(181,166,240,.15);background:#ffffff04;color:#9ca3c1;font-size:9px;font-weight:800}
+.moon-account-tabs button.active{border-color:rgba(177,145,255,.58);background:linear-gradient(105deg,rgba(139,105,234,.25),rgba(76,149,204,.14));color:#f2ecff;box-shadow:inset 0 0 0 1px rgba(174,151,255,.06)}
+.moon-account-form{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.moon-account-field{min-width:0;gap:6px;margin:7px 0}
+.moon-account-field label{color:#c3bddc;font-size:9px;font-weight:750}
+.moon-account-field input{width:100%;height:42px;min-height:42px;padding:0 12px;border:1px solid rgba(170,160,218,.22);border-radius:8px;background:#090d1d;color:#f5f2ff;font:500 12px/1.2 inherit;font-size:12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.moon-account-field input::placeholder{color:#69728f}
+.moon-account-field input:focus{border-color:#9c85f5;box-shadow:0 0 0 3px rgba(137,105,234,.16);background:#0b1022}
+.moon-account-field small{color:#7f88a7;font-size:8px;line-height:1.45}
+.moon-account-submit{grid-column:1/-1;width:100%;min-height:43px;margin-top:9px;border:0;border-radius:9px;font-size:10px;letter-spacing:.1px}
+.moon-account-submit span{font-size:16px}
+.moon-account-card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:16px;color:#78819e;font-size:7px;letter-spacing:1px}
+.moon-account-card-foot span:first-child{letter-spacing:.2px}
+.moon-account-card-foot span:first-child i{color:#89e4c2;font-size:7px;font-style:normal;margin-right:5px}
+.moon-account-profile{margin-top:12px}
+.moon-account-profile-top{display:flex;align-items:center;gap:12px}
+.moon-account-profile-icon{display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(179,151,255,.4);border-radius:13px;background:linear-gradient(145deg,#503d94,#1b3153);color:#e5d7ff;font-size:20px;box-shadow:0 0 25px #9877ff22}
+.moon-account-profile .moon-profile-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.moon-account-profile .moon-profile-heading h2{margin:3px 0 0;color:#f4efff;font-size:23px}
+.moon-account-profile>p{color:#a7afc8;font-size:10px;line-height:1.65}
+.moon-account-profile .moon-role-badge{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(181,156,255,.55);border-radius:999px;padding:6px 11px;background:linear-gradient(135deg,rgba(107,80,185,.3),rgba(40,36,82,.6));color:#e8ddff;font-weight:800;font-size:9px;letter-spacing:.08em;cursor:pointer}
+.moon-account-profile .moon-role-badge .check{font-size:13px;color:#a6f1d0}
+.moon-account-profile .moon-role-details{margin-top:10px;padding:12px;border:1px solid rgba(169,145,255,.35);border-radius:11px;background:rgba(96,72,160,.12)}
+.moon-account-profile .moon-role-details p{margin:7px 0;color:#d4cde8;font-size:10px}
+.moon-account-profile .moon-role-details small{color:#aaa3c1;font-size:9px}
+.moon-account-profile-actions{margin-top:14px}
+.moon-account-profile-actions .button{min-height:39px;font-size:9px}
+.moon-account-foot{display:flex;justify-content:space-between;gap:12px;padding:0 6px;color:#747b98;font-size:8px}
+.moon-account-foot b{color:#b29cff;margin:0 6px}
+.moon-account-page input,.moon-account-page button,.moon-account-page a{-webkit-tap-highlight-color:transparent}
+.moon-account-page input{scroll-margin-block:14px}
+@media (orientation:landscape) and (max-height:620px){
+  .moon-account-page{padding:7px 12px 6px}
+  .moon-account-shell{gap:7px;width:min(1080px,100%)}
+  .moon-account-top{height:35px}
+  .moon-account-top .brand img{width:30px;height:30px}
+  .moon-account-top .brand-name{font-size:10px}
+  .moon-account-layout{min-height:0;grid-template-columns:minmax(0,.8fr) minmax(360px,1.2fr);gap:8px}
+  .moon-account-hero{padding:14px 18px;border-radius:13px}
+  .moon-account-moon{top:12%;width:90px}
+  .moon-account-orbit{top:29%}
+  .moon-account-hero-copy{padding-top:96px}
+  .moon-account-hero h1{font-size:24px;margin:7px 0 5px}
+  .moon-account-hero-copy p{font-size:9px}
+  .moon-account-points{gap:5px;margin-top:10px}
+  .moon-account-points span{font-size:8px}
+  .moon-account-points i{width:18px;height:18px}
+  .moon-account-hero-code{margin-top:9px;font-size:6px}
+  .moon-account-card{padding:12px 17px;border-radius:13px}
+  .moon-account-intro h2{margin:8px 0 3px;font-size:20px}
+  .moon-account-intro p{font-size:8px;line-height:1.45}
+  .moon-account-status{min-height:24px;margin:6px 0 2px;padding:4px 8px;font-size:8px}
+  .moon-account-tabs{margin:5px 0 5px}
+  .moon-account-tabs button{min-height:29px;padding:5px 8px;font-size:8px}
+  .moon-account-field{gap:4px;margin:4px 0}
+  .moon-account-field label{font-size:8px}
+  .moon-account-field input{height:34px;min-height:34px;font-size:11px}
+  .moon-account-field small{font-size:7px}
+  .moon-account-submit{min-height:35px;margin-top:5px;font-size:9px}
+  .moon-account-card-foot{padding-top:7px}
+  .moon-account-foot{font-size:6px}
+}
+@media (max-width:700px) and (orientation:portrait){
+  .moon-account-page{padding:10px}
+  .moon-account-layout{grid-template-columns:1fr;min-height:0}
+  .moon-account-hero{min-height:250px;padding:20px}
+  .moon-account-moon{top:8%;left:auto;right:9%;width:90px;transform:none}
+  .moon-account-hero-copy{padding-top:85px}
+  .moon-account-hero h1{font-size:26px}
+  .moon-account-points{grid-template-columns:1fr 1fr;gap:7px}
+  .moon-account-points span{font-size:8px}
+  .moon-account-card{padding:18px}
+  .moon-account-form{grid-template-columns:1fr}
+  .moon-account-submit{grid-column:auto}
+}
+.moon-account-page.keyboard-open{padding:2px 6px;overflow-y:auto}
+.moon-account-page.keyboard-open .moon-account-top,
+.moon-account-page.keyboard-open .moon-account-hero,
+.moon-account-page.keyboard-open .moon-account-foot{display:none!important}
+.moon-account-page.keyboard-open .moon-account-shell{width:100%;gap:0}
+.moon-account-page.keyboard-open .moon-account-layout{display:block;min-height:0}
+.moon-account-page.keyboard-open .moon-account-card{min-height:0;padding:5px 12px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+.moon-account-page.keyboard-open .moon-account-card-head,
+.moon-account-page.keyboard-open .moon-account-intro,
+.moon-account-page.keyboard-open .moon-account-card-foot{display:none}
+.moon-account-page.keyboard-open .moon-account-status{min-height:20px;margin:0 0 2px;padding:3px 7px;font-size:8px}
+.moon-account-page.keyboard-open .moon-account-tabs{margin:3px 0}
+.moon-account-page.keyboard-open .moon-account-tabs button{min-height:28px}
+.moon-account-page.keyboard-open .moon-account-form{grid-template-columns:1fr 1fr;gap:0 8px}
+.moon-account-page.keyboard-open .moon-account-field{margin:3px 0;gap:3px}
+.moon-account-page.keyboard-open .moon-account-field input{height:34px;min-height:34px;padding:0 8px}
+.moon-account-page.keyboard-open .moon-account-submit{min-height:34px;margin-top:4px}
+@media (max-height:290px){
+  .moon-account-page.keyboard-open .moon-account-status,
+  .moon-account-page.keyboard-open .moon-account-tabs{display:none}
+  .moon-account-page.keyboard-open .moon-account-card{padding-top:0}
+  .moon-account-page.keyboard-open .moon-account-field input{height:31px;min-height:31px}
+}
