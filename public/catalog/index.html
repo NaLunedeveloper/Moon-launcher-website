@@ -23,7 +23,7 @@ main{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:34px 0 70px}.top{
   <h2>Твоя игра.<br>Твои настройки.</h2>
   <p>Сборки Minecraft, ресурс-паки, шейдеры, моды, раскладки управления и пресеты оформления от сообщества Moon.</p>
 </section>
-<div class="notice"><strong>Moon Community:</strong> здесь собраны публикации пользователей. Ссылки на проекты можно отправлять сразу; каждая публикация появляется в общем каталоге после проверки. Прямая загрузка файлов появится после подключения файлового хранилища.</div>
+<div class="notice"><strong>Moon Community:</strong> здесь собраны публикации пользователей. Ссылки на проекты можно отправлять сразу; публикация появляется в общем каталоге сразу после проверки допустимого HTTPS-адреса и формата. Прямая загрузка файлов появится после подключения файлового хранилища.</div>
 <div class="toolbar">
   <input class="search" id="search" placeholder="Поиск по названию, описанию, версии или автору…">
   <select id="sortType" aria-label="Тип материала">
@@ -34,7 +34,7 @@ main{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:34px 0 70px}.top{
 <div class="tabs"><button class="tab active" data-mode="public">Популярное / новое</button><button class="tab" data-mode="mine">Мои публикации</button><button class="tab" data-mode="pending" id="moderationTab" hidden>Модерация</button></div>
 <section class="modal" id="uploadPanel">
   <h2 style="margin:0 0 7px">Новая публикация</h2>
-  <p class="muted" style="margin:0 0 16px;font-size:13px">Для публикации войди в Moon Account. Максимальный размер файла — 100 МБ. Новые материалы сначала отправляются на модерацию.</p>
+  <p class="muted" style="margin:0 0 16px;font-size:13px">Для публикации войди в Moon Account. Максимальный размер файла — 100 МБ. Новые материалы публикуются сразу после проверки допустимого адреса и формата.</p>
   <form id="uploadForm">
     <div class="fields">
       <label class="field">Название<input name="title" minlength="3" maxlength="80" required placeholder="Например, Moon Survival Pack"></label>
@@ -47,7 +47,7 @@ main{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:34px 0 70px}.top{
       <label class="field full">Ссылка на страницу или файл<input name="download_url" type="url" maxlength="1000" placeholder="https://modrinth.com/mod/... или ссылка на GitHub"></label>
       <label class="field full">Или файл (до 100 МБ)<input name="file" type="file"><small class="muted" id="fileHint">Когда R2 подключён, можно загружать ZIP, MRPack, MCPack, JAR и JSON. Сейчас доступна публикация внешних ссылок.</small></label>
     </div>
-    <div class="actions"><button class="btn primary" type="submit">Отправить на модерацию</button><button class="btn" type="button" id="cancelUpload">Отмена</button></div>
+    <div class="actions"><button class="btn primary" type="submit">Опубликовать</button><button class="btn" type="button" id="cancelUpload">Отмена</button></div>
     <div id="status" role="status"></div>
   </form>
 </section>
@@ -130,7 +130,7 @@ main{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:34px 0 70px}.top{
       if (mode === 'public') {
         emptyMessage = searchTerm
           ? 'По запросу «' + escapeHtml(searchTerm) + '» ничего не найдено. Попробуй другое название, версию или категорию.'
-          : 'Пока нет одобренных материалов. Опубликуй ссылку — после проверки она появится здесь.';
+          : 'Пока нет материалов. Опубликуй ссылку или файл, и публикация появится здесь сразу.';
       } else if (mode === 'mine') {
         emptyMessage = 'У тебя пока нет публикаций. Нажми «Опубликовать», чтобы добавить первую.';
       } else {
@@ -195,7 +195,7 @@ main{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:34px 0 70px}.top{
     event.preventDefault();
     if (!(await sessionIsValid())) {location.href='/account/';return;}
     const button=form.querySelector('button[type=submit]');
-    button.disabled=true; status.textContent='Загружаем файл и отправляем на модерацию…';
+    button.disabled=true; status.textContent='Публикуем материал…';
     const data=new FormData(form);
     const rawTags=String(data.get('tags')||'').split(',').map(x=>x.trim()).filter(Boolean);
     data.set('tags',JSON.stringify(rawTags));
@@ -222,7 +222,7 @@ main{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:34px 0 70px}.top{
       const response=await fetch('/api/catalog',{method:'POST',headers:headers(),body:data,credentials:'same-origin'});
       const result=await response.json();
       if(!response.ok) throw new Error(result.message||result.error||'Ошибка загрузки');
-      status.textContent=result.message||'Отправлено на модерацию.';
+      status.textContent=result.message||'Материал опубликован в Moon Catalog.';
       form.reset(); mode='mine';
       document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.mode==='mine'));
       await load();
