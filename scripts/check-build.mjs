@@ -3,14 +3,22 @@ import { join } from "node:path";
 
 const root = new URL("../", import.meta.url).pathname;
 const required = [
+  "layero.json", "package.json", "server/index.js", "server/db.js", "server/schema.sql",
   "public/index.html", "public/styles.css", "public/app.js",
   "public/assets/moon-logo.webp", "public/assets/moon-space-background.webp",
-  "public/admin/index.html", "public/admin/admin.js", "public/account/index.html", "public/account/account.js", "functions/api/profile/[[path]].js",
+  "public/admin/index.html", "public/admin/admin.js",
+  "public/account/index.html", "public/account/account.js",
   "functions/_middleware.js", "functions/_utils.js", "functions/_auth.js",
-  "functions/api/health.js", "functions/api/news.js", "functions/api/catalog.js", "functions/api/auth/register.js", "functions/api/auth/login.js", "functions/api/auth/logout.js", "functions/api/auth/me.js", "functions/api/auth/link-minecraft.js", "functions/api/announcements.js",
-  "functions/api/releases.js", "functions/api/versions.js",
-  "functions/api/admin/news.js", "functions/api/admin/catalog.js", "functions/api/admin/releases.js", "functions/api/admin/versions.js", "functions/api/admin/console.js",
-  "migrations/0001_init.sql", "migrations/0002_accounts.sql", "migrations/0008_moon_account_staff_roles.sql", "wrangler.toml"
+  "functions/api/health.js", "functions/api/news.js", "functions/api/catalog.js",
+  "functions/api/catalog/[[path]].js", "functions/api/profile/[[path]].js",
+  "functions/api/yggdrasil/[[path]].js",
+  "functions/api/auth/register.js", "functions/api/auth/login.js",
+  "functions/api/auth/logout.js", "functions/api/auth/me.js",
+  "functions/api/auth/link-minecraft.js", "functions/api/auth/link-offline-minecraft.js",
+  "functions/api/announcements.js", "functions/api/releases.js", "functions/api/versions.js",
+  "functions/api/admin/news.js", "functions/api/admin/catalog.js",
+  "functions/api/admin/releases.js", "functions/api/admin/versions.js",
+  "functions/api/admin/console.js"
 ];
 let failed = false;
 for (const file of required) {
@@ -26,5 +34,5 @@ for (const file of required) {
   }
 }
 if (failed) process.exit(1);
-console.log(`\nBuild check passed: ${required.length} required files are present.`);
-console.log("This check verifies project structure; it does not deploy the site or test a live Cloudflare account.");
+console.log(`\nLayero build check passed: ${required.length} required files are present.`);
+console.log("This validates project structure; live PostgreSQL connectivity is checked by /api/health after Layero attaches the database.");
