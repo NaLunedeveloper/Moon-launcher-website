@@ -33,6 +33,7 @@ jobs:
           node --check public/admin/admin.js
           node --check server/index.js
           node --check server/db.js
+          node --check server/catalog-storage.js
       - name: Check server JavaScript syntax
         shell: bash
         run: |
