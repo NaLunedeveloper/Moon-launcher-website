@@ -5,7 +5,15 @@ const setStatus = (message, error = false) => {
   statusEl.textContent = message;
   statusEl.style.color = error ? "#ff9baf" : "#8ee2c1";
 };
-const token = () => sessionStorage.getItem(TOKEN_KEY) || "";
+const token = () => sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || "";
+const storeToken = (value) => {
+  sessionStorage.setItem(TOKEN_KEY, value);
+  localStorage.setItem(TOKEN_KEY, value);
+};
+const clearToken = () => {
+  sessionStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(TOKEN_KEY);
+};
 const headers = () => token() ? { Authorization: `Bearer ${token()}` } : {};
 
 function setMode(mode) {
@@ -115,7 +123,7 @@ async function loadProfile() {
     if (!response.ok || !data.authenticated || !data.user) throw new Error("Войди или зарегистрируй Moon Account.");
     renderProfile(data.user);
   } catch (error) {
-    sessionStorage.removeItem(TOKEN_KEY);
+    clearToken();
     $("#accountForms").classList.remove("hidden");
     $("#accountProfile").classList.add("hidden");
     setStatus(error.message || "Сеанс не найден.");
@@ -132,7 +140,7 @@ $("#loginForm").addEventListener("submit", async (event) => {
       username: $("#loginUsername").value.trim(),
       password: $("#loginPassword").value
     });
-    sessionStorage.setItem(TOKEN_KEY, data.access_token);
+    storeToken(data.access_token);
     $("#loginPassword").value = "";
     renderProfile(data.user);
   } catch (error) {
@@ -152,7 +160,7 @@ $("#registerForm").addEventListener("submit", async (event) => {
       username: $("#registerUsername").value.trim(),
       password: $("#registerPassword").value
     });
-    sessionStorage.setItem(TOKEN_KEY, data.access_token);
+    storeToken(data.access_token);
     $("#registerPassword").value = "";
     renderProfile(data.user);
   } catch (error) {
@@ -164,7 +172,7 @@ $("#registerForm").addEventListener("submit", async (event) => {
 
 $("#logoutButton").addEventListener("click", async () => {
   try { await request("/api/auth/logout", {}); } catch { /* Local session is cleared regardless. */ }
-  sessionStorage.removeItem(TOKEN_KEY);
+  clearToken();
   $("#accountForms").classList.remove("hidden");
   $("#accountProfile").classList.add("hidden");
   setStatus("Ты вышел из аккаунта.");
