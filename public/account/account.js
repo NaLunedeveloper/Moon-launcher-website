@@ -3,7 +3,8 @@ const TOKEN_KEY = "moonAccessToken";
 const statusEl = $("#accountStatus");
 const setStatus = (message, error = false) => {
   statusEl.textContent = message;
-  statusEl.style.color = error ? "#ff9baf" : "#8ee2c1";
+  statusEl.dataset.error = error ? "true" : "false";
+  statusEl.setAttribute("aria-invalid", String(error));
 };
 const token = () => sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || "";
 const storeToken = (value) => {
