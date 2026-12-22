@@ -1,7 +1,7 @@
 const encoder = new TextEncoder();
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const SESSION_COOKIE = "moon_session";
-// Cloudflare Workers Web Crypto rejects PBKDF2 iteration counts above 100,000.
+// Keep PBKDF2 at 100,000 iterations for consistent Web Crypto compatibility.
 const PBKDF2_ITERATIONS = 100_000;
 
 function bytesToHex(bytes) {
