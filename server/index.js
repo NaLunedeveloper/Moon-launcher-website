@@ -159,7 +159,9 @@ async function serveStatic(request, url, response) {
       "Cache-Control": isHtmlOrCode ? "no-cache" : "public, max-age=3600",
       "X-Content-Type-Options": "nosniff",
       "X-Frame-Options": "DENY",
-      "Referrer-Policy": "strict-origin-when-cross-origin"
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
     });
     response.end(request.method === "HEAD" ? undefined : body);
   } catch {
