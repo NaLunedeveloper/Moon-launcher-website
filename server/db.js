@@ -1,12 +1,7 @@
 import pg from "pg";
 
 const { Pool } = pg;
-const INSERT_ID_TABLES = new Set([
-  "accounts", "news", "catalog_items", "releases", "minecraft_versions",
-  "audit_log", "announcements", "yggdrasil_login_failures", "moon_catalog_v2_reports"
-]);
-
-function replaceSqliteSyntax(sql) {
+export function replaceSqliteSyntax(sql) {
   let value = String(sql).trim().replace(/;\s*$/, "");
 
   const joinReplace = value.match(/^INSERT\s+OR\s+REPLACE\s+INTO\s+yggdrasil_joins\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)$/i);
