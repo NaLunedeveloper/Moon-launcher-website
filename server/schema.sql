@@ -153,6 +153,8 @@ CREATE TABLE IF NOT EXISTS moon_catalog_v2_items (
   file_name TEXT NOT NULL,
   object_key TEXT NOT NULL,
   external_url TEXT NOT NULL DEFAULT '',
+  screenshot_key TEXT NOT NULL DEFAULT '',
+  screenshot_size BIGINT NOT NULL DEFAULT 0,
   file_size BIGINT NOT NULL,
   sha256 TEXT NOT NULL,
   download_count BIGINT NOT NULL DEFAULT 0,
@@ -160,6 +162,20 @@ CREATE TABLE IF NOT EXISTS moon_catalog_v2_items (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+ALTER TABLE moon_catalog_v2_items ADD COLUMN IF NOT EXISTS screenshot_key TEXT NOT NULL DEFAULT '';
+ALTER TABLE moon_catalog_v2_items ADD COLUMN IF NOT EXISTS screenshot_size BIGINT NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS moon_catalog_file_objects (
+  object_key TEXT PRIMARY KEY,
+  file_data BYTEA NOT NULL,
+  file_size BIGINT NOT NULL,
+  content_type TEXT NOT NULL DEFAULT 'application/octet-stream',
+  content_disposition TEXT NOT NULL DEFAULT '',
+  custom_metadata TEXT NOT NULL DEFAULT '{}',
+  etag TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_moon_catalog_v2_items_status_date ON moon_catalog_v2_items(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_moon_catalog_v2_items_owner ON moon_catalog_v2_items(owner_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_moon_catalog_v2_items_type ON moon_catalog_v2_items(item_type, status, created_at DESC);
