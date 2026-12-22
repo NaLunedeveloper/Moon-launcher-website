@@ -2,106 +2,223 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080916">
-  <meta name="description" content="Moon Launcher — Minecraft на Android, моды, ресурспаки и инструменты для творчества.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070916">
+  <meta name="description" content="Moon Launcher — Android-лаунчер Minecraft, библиотека модов и ресурспаков, новости и все версии проекта.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Moon Launcher — твоя вселенная Minecraft">
-  <meta property="og:description" content="Запускай Minecraft, открывай новые возможности и создавай собственный мир.">
+  <meta property="og:title" content="Moon Launcher — твоя орбита Minecraft">
+  <meta property="og:description" content="Запускай Minecraft, находи материалы и создавай собственный мир вместе с Moon Launcher.">
   <meta property="og:image" content="/assets/moon-logo.webp">
-  <title>Moon Launcher — твоя вселенная Minecraft</title>
+  <title>Moon Launcher — твоя орбита Minecraft</title>
   <link rel="icon" href="/assets/moon-logo.webp" type="image/webp">
   <link rel="preload" as="image" href="/assets/moon-space-background.webp">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/site-redesign.css">
 </head>
-<body>
-  <div class="ambient ambient-a" aria-hidden="true"></div>
-  <div class="ambient ambient-b" aria-hidden="true"></div>
-  <header class="topbar">
-    <a class="brand" href="#home" aria-label="Moon Launcher — главная">
-      <img src="/assets/moon-logo.webp" alt="" width="42" height="42">
-      <span class="brand-name">MOON <b>LAUNCHER</b></span>
-    </a>
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav"><span></span><span></span></button>
-    <nav id="mainNav" aria-label="Основная навигация">
-      <a href="#features">Возможности</a>
-      <a href="#downloads">Скачать</a>
-      <a href="#library">Библиотека</a>
-      <a href="#news">Новости</a>
-      <a href="#about">О проекте</a>
-      <a href="/account/">Moon Account</a>
-    </nav>
-    <a class="nav-cta" href="/account/">Войти <span>↗</span></a>
+<body class="site-redesign">
+  <div class="site-atmosphere site-atmosphere-one" aria-hidden="true"></div>
+  <div class="site-atmosphere site-atmosphere-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="site-header-inner page-wrap">
+      <a class="brand site-brand" href="#home" aria-label="Moon Launcher — главная">
+        <img src="/assets/moon-logo.webp" alt="" width="42" height="42">
+        <span class="brand-name">MOON <b>LAUNCHER</b></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span>
+      </button>
+      <nav id="mainNav" class="site-nav" aria-label="Основная навигация">
+        <a href="#features">Возможности</a>
+        <a href="#downloads">Скачать</a>
+        <a href="#library">Библиотека</a>
+        <a href="#news">Новости</a>
+        <a href="#about">О проекте</a>
+      </nav>
+      <a class="nav-cta site-account-link" href="/account/">Moon Account <span>↗</span></a>
+    </div>
   </header>
 
   <main id="home">
-    <section class="hero page-wrap">
-      <div class="hero-copy">
-        <div class="eyebrow"><i class="live-dot"></i> ANDROID MINECRAFT LAUNCHER</div>
-        <h1>Твой мир.<br><span>Твоя орбита.</span></h1>
-        <p class="hero-lead">Moon Launcher объединяет запуск Minecraft, игровые материалы и инструменты для творчества в одном космическом пространстве.</p>
+    <section class="site-hero page-wrap">
+      <div class="hero-copy site-hero-copy">
+        <div class="eyebrow site-eyebrow"><i class="live-dot"></i> MINECRAFT · ANDROID · COMMUNITY</div>
+        <h1>Твой Minecraft.<br><span>Твоя орбита.</span></h1>
+        <p class="hero-lead">Moon Launcher объединяет запуск Minecraft, игровые материалы и инструменты для творчества в одном пространстве.</p>
         <div class="hero-actions">
-          <a class="button primary" href="#downloads">Скачать для Android <span>↓</span></a>
-          <a class="button ghost" href="#features">Исследовать проект <span>↗</span></a>
+          <a class="button primary site-button-primary" href="#downloads">Скачать Moon Launcher <span>↓</span></a>
+          <a class="button ghost site-button-ghost" href="#library">Открыть библиотеку <span>↗</span></a>
         </div>
-        <div class="hero-meta">
-          <span><i class="meta-icon">✦</i> Проект развивается</span>
-          <span class="meta-separator"></span>
-          <span>Создано для Minecraft</span>
+        <div class="site-hero-signals">
+          <span><i></i> Android launcher</span>
+          <span><i></i> Mods & resource packs</span>
+          <span><i></i> Moon community</span>
         </div>
       </div>
-      <div class="hero-art" aria-label="Логотип Moon Launcher на фоне космоса">
-        <div class="art-ring ring-one"></div><div class="art-ring ring-two"></div>
-        <div class="art-orbit orbit-a"><span></span></div><div class="art-orbit orbit-b"><span></span></div>
-        <div class="art-core"><img src="/assets/moon-logo.webp" alt="Логотип Moon Launcher"></div>
-        <div class="art-caption"><span class="caption-line"></span><span>EXPLORE THE UNKNOWN</span></div>
-        <span class="art-star star-one">✦</span><span class="art-star star-two">✧</span><span class="art-star star-three">·</span>
+
+      <div class="hero-art site-hero-art" aria-label="Визуализация интерфейса Moon Launcher">
+        <div class="site-orbit site-orbit-one"></div>
+        <div class="site-orbit site-orbit-two"></div>
+        <div class="site-planet-glow"></div>
+        <div class="site-device">
+          <div class="site-device-frame">
+            <div class="site-device-speaker"></div>
+            <div class="site-device-screen">
+              <div class="site-device-topline"><span>MOON BASE</span><span>● ● ●</span></div>
+              <div class="site-device-brand">
+                <img src="/assets/moon-logo.webp" alt="">
+                <div><strong>MOON</strong><span>LAUNCHER</span></div>
+              </div>
+              <div class="site-device-heading">ТВОЙ МИР<br><b>НАЧИНАЕТСЯ ЗДЕСЬ</b></div>
+              <div class="site-device-world">
+                <div class="site-world-moon"></div>
+                <div class="site-world-lines"><i></i><i></i><i></i></div>
+              </div>
+              <div class="site-device-version"><span>GAME PROFILE</span><b>Minecraft · Android</b></div>
+              <div class="site-device-play">ОТКРЫТЬ ЛАУНЧЕР <span>→</span></div>
+            </div>
+          </div>
+          <span class="site-device-side"></span>
+        </div>
+        <div class="site-float-card site-float-card-top"><span class="site-float-icon">✦</span><span><b>MOON LIBRARY</b><small>Моды и ресурспаки</small></span></div>
+        <div class="site-float-card site-float-card-bottom"><span class="site-float-pulse"></span><span><b>PROJECT STATUS</b><small>Разработка продолжается</small></span></div>
+        <div class="site-art-caption">EXPLORE YOUR UNIVERSE <i></i> 01 / MOON</div>
       </div>
-      <div class="hero-bottomline"><span>01 — YOUR UNIVERSE</span><span>MOON LAUNCHER</span></div>
+
+      <div class="hero-bottomline site-hero-bottomline"><span>DESIGNED FOR YOUR NEXT WORLD</span><span>NA LUNEDEVELOPER · MOON PROJECT</span></div>
     </section>
 
-    <section class="announcement-banner hidden" id="announcementBanner" aria-live="polite"><div class="page-wrap"><span>MOON BASE / ОБЪЯВЛЕНИЕ</span><strong id="announcementText"></strong></div></section>
+    <section class="announcement-banner hidden site-announcement" id="announcementBanner" aria-live="polite">
+      <div class="page-wrap"><span>MOON BASE / ОБЪЯВЛЕНИЕ</span><strong id="announcementText"></strong></div>
+    </section>
 
-    <section class="ticker" aria-label="Особенности проекта"><div class="ticker-track"><span>MINECRAFT</span><b>✦</b><span>MODS & ADDONS</span><b>✦</b><span>RESOURCE PACKS</span><b>✦</b><span>CREATE YOUR WORLD</span><b>✦</b><span>MINECRAFT</span><b>✦</b><span>MODS & ADDONS</span><b>✦</b><span>RESOURCE PACKS</span><b>✦</b><span>CREATE YOUR WORLD</span><b>✦</b></div></section>
-
-    <section class="section page-wrap" id="features">
-      <div class="section-head"><div><div class="eyebrow">ONE LAUNCHER · MANY POSSIBILITIES</div><h2>Больше возможностей.<br><span>В одном месте.</span></h2></div><p>Moon Launcher создаётся не просто для запуска игры. Это центр твоего Minecraft-мира.</p></div>
-      <div class="feature-grid">
-        <article class="feature-card feature-card-large"><div class="feature-top"><span class="feature-index">01 / PLAY</span><span class="feature-icon">◉</span></div><div class="feature-visual visual-launch"><div class="mini-window"><div class="mini-dots"><i></i><i></i><i></i></div><div class="mini-screen"><div class="mini-moon"></div><div class="mini-lines"><i></i><i></i><i></i></div></div><div class="mini-button"></div></div></div><h3>Запуск Minecraft</h3><p>Управление версиями и настройками игры в одном удобном интерфейсе.</p></article>
-        <article class="feature-card"><div class="feature-top"><span class="feature-index">02 / CUSTOMIZE</span><span class="feature-icon">⌘</span></div><div class="feature-visual visual-packs"><div class="pack-tile pack-one">✦</div><div class="pack-tile pack-two">▧</div><div class="pack-tile pack-three">◇</div></div><h3>Моды и ресурспаки</h3><p>Материалы для персонализации игры и новых впечатлений.</p></article>
-        <article class="feature-card"><div class="feature-top"><span class="feature-index">03 / CREATE</span><span class="feature-icon">✧</span></div><div class="feature-visual visual-ai"><div class="ai-orb">AI<span>✦</span></div><div class="ai-wave wave-one"></div><div class="ai-wave wave-two"></div></div><h3>ИИ-помощник</h3><p>Помощь с Minecraft, модами и творческими проектами прямо в приложении.</p></article>
+    <section class="ticker site-ticker" aria-label="Особенности проекта">
+      <div class="ticker-track">
+        <span>MINECRAFT</span><b>✦</b><span>MODS & ADDONS</span><b>✦</b><span>RESOURCE PACKS</span><b>✦</b><span>CREATE YOUR WORLD</span><b>✦</b><span>MOON COMMUNITY</span><b>✦</b>
+        <span>MINECRAFT</span><b>✦</b><span>MODS & ADDONS</span><b>✦</b><span>RESOURCE PACKS</span><b>✦</b><span>CREATE YOUR WORLD</span><b>✦</b><span>MOON COMMUNITY</span>
       </div>
     </section>
 
-    <section class="download-section" id="downloads">
-      <div class="page-wrap download-inner">
-        <div class="download-copy"><div class="eyebrow">READY FOR TAKEOFF?</div><h2>Отправляйся<br><span>в свою вселенную.</span></h2><p>Следи за обновлениями Moon Launcher. Когда APK будет опубликован, здесь появится актуальная версия и информация о выпуске.</p><div class="download-status" id="releaseStatus"><i class="status-pulse"></i><span>Проверяем доступность релиза…</span></div></div>
-        <div class="release-card" id="releaseCard"><div class="release-card-top"><div class="release-logo"><img src="/assets/moon-logo.webp" alt=""></div><span class="release-label">ANDROID · APK</span></div><div class="release-version" id="releaseVersion">Moon Launcher</div><p id="releaseNotes">Актуальный установочный файл появится здесь после публикации первого релиза.</p><div class="release-details" id="releaseDetails"><span>Платформа <b>Android</b></span><span>Статус <b>Ожидает релиз</b></span></div><a class="button primary full disabled" id="downloadButton" href="#downloads" aria-disabled="true">APK пока не опубликован</a><a class="release-history" href="#release-history">Все Alpha и APK <span>↗</span></a></div>
+    <section class="site-section page-wrap" id="features">
+      <div class="section-head site-section-head">
+        <div><div class="eyebrow">ONE PROJECT · MANY POSSIBILITIES</div><h2>Всё для твоего мира.<br><span>В одной орбите.</span></h2></div>
+        <p>Moon Launcher развивается как единая площадка для игры, кастомизации и творчества вокруг Minecraft.</p>
+      </div>
+      <div class="feature-grid site-feature-grid">
+        <article class="feature-card feature-card-large site-feature-card site-feature-launch">
+          <div class="feature-top"><span class="feature-index">01 / PLAY</span><span class="feature-icon">◉</span></div>
+          <div class="feature-visual visual-launch"><div class="mini-window"><div class="mini-dots"><i></i><i></i><i></i></div><div class="mini-screen"><div class="mini-moon"></div><div class="mini-lines"><i></i><i></i><i></i></div></div><div class="mini-button"></div></div></div>
+          <h3>Запуск Minecraft</h3><p>Игровой запуск и настройки в интерфейсе, созданном для Android.</p>
+          <span class="site-feature-arrow">↗</span>
+        </article>
+        <article class="feature-card site-feature-card site-feature-library">
+          <div class="feature-top"><span class="feature-index">02 / CUSTOMIZE</span><span class="feature-icon">⌘</span></div>
+          <div class="feature-visual visual-packs"><div class="pack-tile pack-one">✦</div><div class="pack-tile pack-two">▧</div><div class="pack-tile pack-three">◇</div></div>
+          <h3>Моды и ресурспаки</h3><p>Каталог материалов, чтобы менять внешний вид и возможности игры.</p>
+          <span class="site-feature-arrow">↗</span>
+        </article>
+        <article class="feature-card site-feature-card site-feature-create">
+          <div class="feature-top"><span class="feature-index">03 / CREATE</span><span class="feature-icon">✧</span></div>
+          <div class="feature-visual visual-ai"><div class="ai-orb">AI<span>✦</span></div><div class="ai-wave wave-one"></div><div class="ai-wave wave-two"></div></div>
+          <h3>Инструменты творчества</h3><p>Идеи, помощь и возможности для собственных игровых проектов.</p>
+          <span class="site-feature-arrow">↗</span>
+        </article>
+      </div>
+      <div class="site-section-foot"><span>MOON LAUNCHER / PLATFORM</span><span>01 — 03</span></div>
+    </section>
+
+    <section class="download-section site-download-section" id="downloads">
+      <div class="page-wrap download-inner site-download-inner">
+        <div class="download-copy site-download-copy">
+          <div class="eyebrow">YOUR NEXT WORLD IS WAITING</div>
+          <h2>Готов к запуску?<br><span>Начни с Moon.</span></h2>
+          <p>Здесь всегда доступна актуальная опубликованная сборка. Список версий синхронизируется с официальными GitHub Releases проекта.</p>
+          <div class="download-status site-download-status" id="releaseStatus"><i class="status-pulse"></i><span>Проверяем доступность релиза…</span></div>
+          <div class="site-download-meta"><span>ANDROID</span><i></i><span>APK · ARM64</span><i></i><span>GITHUB RELEASES</span></div>
+        </div>
+        <div class="release-card site-release-card" id="releaseCard">
+          <div class="release-card-top"><div class="release-logo"><img src="/assets/moon-logo.webp" alt=""></div><span class="release-label">OFFICIAL BUILD / ANDROID</span></div>
+          <div class="release-version" id="releaseVersion">Moon Launcher</div>
+          <p id="releaseNotes">Актуальная версия появится здесь после загрузки данных релиза.</p>
+          <div class="release-details" id="releaseDetails"><span>Платформа <b>Android</b></span><span>Статус <b>Проверяем</b></span></div>
+          <a class="button primary full disabled" id="downloadButton" href="#downloads" aria-disabled="true">Загрузка релиза…</a>
+          <a class="release-history" href="#release-history">Посмотреть историю версий <span>↗</span></a>
+        </div>
       </div>
     </section>
 
-    <section class="section release-history-section page-wrap" id="release-history">
-      <div class="section-head"><div><div class="eyebrow">MOON LAUNCHER / RELEASE ARCHIVE</div><h2>Все версии<br><span>и обновления.</span></h2></div><p>Все Alpha, тестовые и стабильные сборки автоматически загружаются из официальных GitHub Releases.</p></div>
+    <section class="site-section page-wrap release-history-section" id="release-history">
+      <div class="section-head site-section-head">
+        <div><div class="eyebrow">MOON LAUNCHER / RELEASE ARCHIVE</div><h2>Каждая версия.<br><span>Вся история.</span></h2></div>
+        <p>Alpha, тестовые и стабильные выпуски автоматически появляются здесь из официального GitHub-репозитория.</p>
+      </div>
       <div class="release-history-list" id="releaseHistoryList" aria-live="polite"><div class="empty-state"><span class="empty-symbol">✧</span><h3>Загружаем историю выпусков</h3><p>Получаем версии Moon Launcher из GitHub.</p></div></div>
       <div class="release-history-footer"><a href="https://github.com/NaLunedeveloper/Moon-Launcher/releases" target="_blank" rel="noopener noreferrer">Открыть все GitHub Releases ↗</a></div>
     </section>
 
-    <section class="section page-wrap" id="library">
-      <div class="section-head"><div><div class="eyebrow">COMMUNITY CONTENT</div><h2>Открой новые<br><span>грани Minecraft.</span></h2></div><p>Моды, ресурспаки и другие материалы. Каталог наполняется через API проекта.</p></div>
-      <div class="library-toolbar"><div class="filter-tabs" role="group" aria-label="Фильтр материалов"><button class="filter-tab active" data-kind="all" type="button">Все материалы</button><button class="filter-tab" data-kind="mod" type="button">Моды</button><button class="filter-tab" data-kind="resource_pack" type="button">Ресурспаки</button><button class="filter-tab" data-kind="shader" type="button">Шейдеры</button></div><label class="search-box"><span>⌕</span><input id="catalogSearch" type="search" placeholder="Поиск по библиотеке" autocomplete="off"><kbd>↵</kbd></label></div>
+    <section class="site-section page-wrap site-library-section" id="library">
+      <div class="section-head site-section-head">
+        <div><div class="eyebrow">COMMUNITY CONTENT / MOON LIBRARY</div><h2>Твоя следующая идея.<br><span>Уже рядом.</span></h2></div>
+        <p>Моды, ресурспаки и другие материалы сообщества. Каталог обновляется через сервер Moon Launcher.</p>
+      </div>
+      <div class="library-toolbar site-library-toolbar">
+        <div class="filter-tabs" role="group" aria-label="Фильтр материалов">
+          <button class="filter-tab active" data-kind="all" type="button">Все материалы</button>
+          <button class="filter-tab" data-kind="mod" type="button">Моды</button>
+          <button class="filter-tab" data-kind="resource_pack" type="button">Ресурспаки</button>
+          <button class="filter-tab" data-kind="shader" type="button">Шейдеры</button>
+        </div>
+        <label class="search-box site-search-box"><span>⌕</span><input id="catalogSearch" type="search" placeholder="Поиск по библиотеке" autocomplete="off"><kbd>↵</kbd></label>
+      </div>
       <div class="catalog-grid" id="catalogList"><div class="empty-state"><span class="empty-symbol">✧</span><h3>Открываем библиотеку</h3><p>Загружаем доступные материалы…</p></div></div>
-      <div class="catalog-footer"><span id="catalogCount">0 материалов</span><span>Добавление материалов доступно через админ-панель.</span></div>
+      <div class="catalog-footer site-catalog-footer"><span id="catalogCount">0 материалов</span><span>Новые материалы публикуются через админ-панель.</span></div>
     </section>
 
-    <section class="news-section" id="news"><div class="page-wrap"><div class="section-head"><div><div class="eyebrow">SIGNALS FROM MOON BASE</div><h2>Новости <span>проекта.</span></h2></div><p>Последние обновления, объявления и важные события Moon Launcher.</p></div><div class="news-grid" id="newsList"><div class="empty-state"><span class="empty-symbol">◌</span><h3>Связь с базой</h3><p>Новости появятся здесь после публикации.</p></div></div></div></section>
+    <section class="news-section site-news-section" id="news">
+      <div class="page-wrap">
+        <div class="section-head site-section-head">
+          <div><div class="eyebrow">SIGNALS FROM MOON BASE</div><h2>Новости <span>проекта.</span></h2></div>
+          <p>Обновления, анонсы и важные события Moon Launcher — из официальной ленты проекта.</p>
+        </div>
+        <div class="news-grid" id="newsList"><div class="empty-state"><span class="empty-symbol">◌</span><h3>Связь с базой</h3><p>Новости появятся здесь после публикации.</p></div></div>
+      </div>
+    </section>
 
-    <section class="section page-wrap faq-section" id="about">
-      <div class="section-head"><div><div class="eyebrow">ABOUT THE PROJECT</div><h2>Познакомься с<br><span>Moon Launcher.</span></h2></div><p>Единая точка входа для игры, творчества и сообщества Minecraft.</p></div>
-      <div class="about-layout"><div class="about-statement"><div class="about-mark">M<span>✦</span></div><p>Исследуй. Создавай. Играй.</p><span>MOON LAUNCHER</span></div><div class="faq-list"><details><summary>Что такое Moon Launcher?<span>+</span></summary><p>Moon Launcher — Android-проект для запуска Minecraft и работы с игровыми материалами. Сайт станет его официальной информационной площадкой.</p></details><details><summary>Где скачать APK?<span>+</span></summary><p>Когда установочный файл будет опубликован, кнопка загрузки появится в разделе «Скачать». Мы не размещаем вымышленные ссылки на сборки.</p></details><details><summary>Как добавить мод или ресурспак?<span>+</span></summary><p>Каталог будет пополняться материалами, которые администратор добавляет через защищённую панель управления.</p></details><details><summary>Где посмотреть исходный код?<span>+</span></summary><p>Открытый репозиторий проекта: <a href="https://github.com/NaLunedeveloper/Moon-Launcher" target="_blank" rel="noopener noreferrer">GitHub · NaLunedeveloper/Moon-Launcher</a>.</p></details></div></div>
+    <section class="site-section page-wrap site-about-section" id="about">
+      <div class="section-head site-section-head">
+        <div><div class="eyebrow">ABOUT THE PROJECT</div><h2>Это больше,<br><span>чем лаунчер.</span></h2></div>
+        <p>Moon Launcher — независимый проект, который объединяет игру, материалы и сообщество вокруг Minecraft.</p>
+      </div>
+      <div class="about-layout site-about-layout">
+        <div class="about-statement site-about-statement">
+          <div class="about-mark">M<span>✦</span></div>
+          <p>Исследуй. Создавай. Играй.</p>
+          <span>BUILT BY NALUNE · MOON LAUNCHER</span>
+          <div class="site-about-orbit"></div>
+        </div>
+        <div class="faq-list site-faq-list">
+          <details><summary>Что такое Moon Launcher?<span>+</span></summary><p>Moon Launcher — Android-проект для запуска Minecraft и работы с игровыми материалами. Сайт — официальная площадка проекта.</p></details>
+          <details><summary>Где скачать APK?<span>+</span></summary><p>Актуальная ссылка появляется в разделе «Скачать», когда APK опубликован в GitHub Releases.</p></details>
+          <details><summary>Как добавить мод или ресурспак?<span>+</span></summary><p>Каталог пополняется материалами, которые администратор публикует через защищённую панель управления.</p></details>
+          <details><summary>Где посмотреть исходный код?<span>+</span></summary><p>Открытый репозиторий проекта: <a href="https://github.com/NaLunedeveloper/Moon-Launcher" target="_blank" rel="noopener noreferrer">GitHub · NaLunedeveloper/Moon-Launcher</a>.</p></details>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="footer"><div class="footer-main page-wrap"><a class="brand footer-brand" href="#home"><img src="/assets/moon-logo.webp" alt="" width="38" height="38"><span class="brand-name">MOON <b>LAUNCHER</b></span></a><p>Твоя вселенная Minecraft начинается здесь.</p><div class="footer-links"><a href="#downloads">Загрузки</a><a href="#news">Новости</a><a href="#about">О проекте</a><a href="/account/">Moon Account</a><a href="https://github.com/NaLunedeveloper/Moon-Launcher" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div><div class="footer-bottom page-wrap"><span>© <span id="year"></span> Moon Launcher</span><span class="footer-status"><i></i> <span id="apiStatus">Подключение к серверу…</span></span><a href="/account/">Аккаунт</a><a href="/admin/">Панель управления</a></div></footer>
+  <footer class="footer site-footer">
+    <div class="footer-main page-wrap site-footer-main">
+      <a class="brand footer-brand" href="#home"><img src="/assets/moon-logo.webp" alt="" width="38" height="38"><span class="brand-name">MOON <b>LAUNCHER</b></span></a>
+      <p>Твоя вселенная Minecraft начинается здесь.</p>
+      <div class="footer-links"><a href="#downloads">Загрузки</a><a href="#release-history">Версии</a><a href="#news">Новости</a><a href="/account/">Moon Account</a><a href="https://github.com/NaLunedeveloper/Moon-Launcher" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+    </div>
+    <div class="footer-bottom page-wrap site-footer-bottom">
+      <span>© <span id="year"></span> Moon Launcher</span>
+      <span class="footer-status"><i></i><span id="apiStatus">Подключение к серверу…</span></span>
+      <a href="/account/">Аккаунт</a><a href="/admin/">Панель управления</a>
+    </div>
+  </footer>
+
   <a class="back-top" href="#home" aria-label="Наверх">↑</a>
   <script src="/app.js" defer></script>
 </body>
