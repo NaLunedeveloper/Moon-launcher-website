@@ -176,12 +176,26 @@ async function listItems(url, env, user) {
     storage_available: storageAvailable,
     upload_enabled: storageAvailable,
     link_publish_enabled: true,
-    upload_message: storageAvailable ? "" : "Прямая загрузка файлов пока отключена. Но можно отправлять ссылки на проекты Modrinth, GitHub, MediaFire и Dropbox — они появятся в каталоге после проверки модератором."
+    upload_message: storageAvailable ? "" : "Прямая загрузка файлов пока отключена. Но можно отправлять ссылки на проекты Modrinth, GitHub, MediaFire и Dropbox — они сразу появятся в публичном каталоге после проверки допустимого HTTPS-адреса."
   }, 200, publicList ? { "Cache-Control": "public, max-age=10, s-maxage=30, stale-while-revalidate=60" } : {});
 }
 // Any authenticated Moon Account user can submit; only catalog moderation is restricted to owner/admin.
 async function uploadItem(request, env, user) {
   if (!user) return json({ error: "auth_required", message: "Войди в Moon Account, чтобы публиковать материалы." }, 401);
+
+  // Direct publishing is enabled for signed-in Moon Accounts. Limit bursts
+  // per account so automatic publication cannot be used as an upload flood.
+  const publishingSince = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+  const recent = await env.DB.prepare(
+    "SELECT COUNT(*) AS total FROM moon_catalog_v2_items WHERE owner_id = ? AND created_at >= ?"
+  ).bind(user.id, publishingSince).first();
+  if (Number(recent?.total || 0) >= 5) {
+    return json({
+      error: "publish_rate_limited",
+      message: "Можно опубликовать не больше 5 материалов за 10 минут. Попробуй немного позже."
+    }, 429);
+  }
+
   const length = Number(request.headers.get("Content-Length") || 0);
   if (length && length > MAX_FILE_BYTES + 32_000) {
     return json({ error: "file_too_large", message: "Максимальный размер файла — 100 МБ." }, 413);
@@ -270,7 +284,7 @@ async function uploadItem(request, env, user) {
       "INSERT INTO moon_catalog_v2_items " +
       "(id, owner_id, title, description, item_type, version, minecraft_version, source_launcher, " +
       "tags_json, file_name, object_key, external_url, file_size, sha256, download_count, status, created_at, updated_at) " +
-      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'pending', ?, ?)"
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'approved', ?, ?)"
     ).bind(id, user.id, title, description, itemType, version, minecraftVersion, sourceLauncher,
       JSON.stringify(tags), filename, objectKey, externalUrl || "", file ? file.size : 0, sha256, now, now).run();
   } catch {
@@ -278,9 +292,11 @@ async function uploadItem(request, env, user) {
     return json({ error: "upload_failed", message: "Не удалось сохранить публикацию." }, 500);
   }
   return json({
-    ok: true, id, status: "pending",
+    ok: true, id, status: "approved",
     source: file ? "file" : "external_link",
-    message: file ? "Файл отправлен на модерацию." : "Ссылка отправлена на модерацию."
+    message: file
+      ? "Файл опубликован в Moon Catalog и уже доступен всем."
+      : "Материал опубликован в Moon Catalog и уже доступен всем."
   }, 201);
 }
 async function downloadItem(id, env) {
@@ -336,7 +352,7 @@ async function moderate(request, env, user, id) {
   const status = text(body.status, 16);
   if (!["approved", "rejected"].includes(status)) return json({ error: "invalid_status" }, 400);
   const now = new Date().toISOString();
-  const result = await env.DB.prepare("UPDATE moon_catalog_v2_items SET status = ?, updated_at = ? WHERE id = ? AND status = 'pending'")
+  const result = await env.DB.prepare("UPDATE moon_catalog_v2_items SET status = ?, updated_at = ? WHERE id = ? AND status IN ('pending', 'approved')")
     .bind(status, now, id).run();
   if (!result.meta?.changes) return json({ error: "not_found_or_already_reviewed" }, 404);
   return json({ ok: true, id, status });
