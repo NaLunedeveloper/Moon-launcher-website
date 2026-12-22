@@ -4,7 +4,7 @@ const ALLOWED = ["mod", "resource_pack", "shader", "tool"];
 export async function onRequestPost({ request, env }) {
   const denied = await requireAdmin(request, env);
   if (denied) return denied;
-  if (!env.DB) return json({ error: "database_not_configured", message: "База D1 не подключена." }, 503);
+  if (!env.DB) return json({ error: "database_not_configured", message: "База данных Layero не подключена." }, 503);
   try {
     const body = await readJson(request);
     const title = text(body.title, 120, true);
