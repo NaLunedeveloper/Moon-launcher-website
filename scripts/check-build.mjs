@@ -3,13 +3,13 @@ import { join } from "node:path";
 
 const root = new URL("../", import.meta.url).pathname;
 const required = [
-  "layero.json", "package.json", "server/index.js", "server/db.js", "server/schema.sql", "server/github-releases.js",
+  "layero.json", "package.json", "server/index.js", "server/db.js", "server/catalog-storage.js", "server/schema.sql", "server/github-releases.js",
   "public/index.html", "public/styles.css", "public/site-redesign.css", "public/app.js",
   "public/assets/moon-logo.webp", "public/assets/moon-space-background.webp",
   "public/admin/index.html", "public/admin/admin.js",
   "public/account/index.html", "public/account/account.js",
   "functions/_middleware.js", "functions/_utils.js", "functions/_auth.js",
-  "functions/api/health.js", "functions/api/news.js", "functions/api/catalog.js",
+  "functions/api/health.js", "functions/api/news.js", "functions/api/catalog.js", "migrations/0009_moon_catalog_screenshots.sql", "site-overlay/owner-flow/0009_moon_catalog_screenshots.sql", "scripts/check-catalog-storage.mjs",
   "functions/api/catalog/[[path]].js", "functions/api/profile/[[path]].js",
   "functions/api/yggdrasil/[[path]].js",
   "functions/api/auth/register.js", "functions/api/auth/login.js",
