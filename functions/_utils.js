@@ -40,7 +40,7 @@ function constantTimeEqual(a, b) {
 }
 
 export async function requireAdmin(request, env) {
-  if (!env.DB) return json({ error: "database_not_configured", message: "База аккаунтов D1 не подключена." }, 503);
+  if (!env.DB) return json({ error: "database_not_configured", message: "База Moon Account в Layero не подключена." }, 503);
   const user = await getSessionUser(request, env);
   if (user && ["owner", "admin"].includes(user.role)) return null;
   if (user) return json({ error: "forbidden", message: "Для этой операции нужны права администратора." }, 403);
@@ -48,7 +48,7 @@ export async function requireAdmin(request, env) {
 }
 
 export async function requireRole(request, env, roles = ["owner", "admin"]) {
-  if (!env.DB) return { error: json({ error: "database_not_configured", message: "База аккаунтов D1 не подключена." }, 503) };
+  if (!env.DB) return { error: json({ error: "database_not_configured", message: "База Moon Account в Layero не подключена." }, 503) };
   const user = await getSessionUser(request, env);
   if (!user) return { error: json({ error: "unauthorized", message: "Сеанс истёк. Войди в аккаунт снова." }, 401) };
   if (!roles.includes(user.role)) return { user, error: json({ error: "forbidden", message: "Недостаточно прав для этой команды." }, 403) };
